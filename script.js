@@ -19,6 +19,8 @@ class LiminalSpace {
         this.setupCursor();
         this.setupKeyboardShortcuts();
         this.applyGlitchEffect();
+        this.setupMotion();
+        this.setupReveal();
         
         // Check for time-based ARG events
         this.checkTimeEvents();
@@ -172,6 +174,15 @@ class LiminalSpace {
         enterButton.addEventListener('click', () => {
             this.switchSection('gallery');
         });
+        // Magnetic CTA
+        const magnetic = enterButton;
+        magnetic.addEventListener('mousemove', (e) => {
+            const r = magnetic.getBoundingClientRect();
+            const x = ((e.clientX - r.left) / r.width - 0.5) * 10;
+            const y = ((e.clientY - r.top) / r.height - 0.5) * 10;
+            magnetic.style.transform = `translate(${x}px, ${y}px)`;
+        });
+        magnetic.addEventListener('mouseleave', () => { magnetic.style.transform = ''; });
     }
 
     switchSection(sectionId) {
@@ -198,8 +209,9 @@ class LiminalSpace {
             galleryItem.className = 'gallery-item';
             galleryItem.dataset.index = index;
             
+            const bgUrl = (item.image?.webp || item.image?.jpg) || '';
             galleryItem.innerHTML = `
-                <div class="gallery-item-image" style="background-image: url('${item.image.webp}'); background-size: cover; background-position: center;">
+                <div class="gallery-item-image" style="${bgUrl ? `background-image: url('${bgUrl}'); background-size: cover; background-position: center;` : ''}">
                     <span>${item.title}</span>
                 </div>
                 <div class="gallery-item-coords">${item.coords}</div>
@@ -214,6 +226,7 @@ class LiminalSpace {
             });
             
             galleryGrid.appendChild(galleryItem);
+            galleryItem.classList.add('will-reveal'); // mark for reveal
         });
     }
 
@@ -258,8 +271,8 @@ class LiminalSpace {
         
         // Show placeholder image
         const lightboxImage = document.getElementById('lightboxImage');
-        // prefer webp (unsplash will serve modern formats), fallback to jpg
-        lightboxImage.src = item.image.webp || item.image.jpg || '';
+        const imgSrc = item.image?.webp || item.image?.jpg || '';
+        lightboxImage.src = imgSrc;
         lightboxImage.alt = item.title;
         
         lightbox.classList.add('active');
@@ -447,6 +460,28 @@ class LiminalSpace {
             }
         `;
         document.head.appendChild(style);
+    }
+
+    setupMotion() {
+        const hero = document.querySelector('.hero-section');
+        const layers = hero.querySelectorAll('[data-depth]');
+        hero.addEventListener('mousemove', (e) => {
+            const r = hero.getBoundingClientRect();
+            const mx = (e.clientX - r.left) / r.width - 0.5;
+            const my = (e.clientY - r.top) / r.height - 0.5;
+            layers.forEach(el => {
+                const d = parseFloat(el.dataset.depth || '0');
+                el.style.transform = `translate3d(${mx * d * -30}px, ${my * d * -30}px, 0)`;
+            });
+        });
+        hero.addEventListener('mouseleave', () => layers.forEach(el => { el.style.transform = ''; }));
+    }
+
+    setupReveal() {
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in-view'); io.unobserve(en.target); } });
+        }, { threshold: 0.15 });
+        document.querySelectorAll('.gallery-item, .lore-entry, .about-text, .controls-panel').forEach(el => io.observe(el));
     }
 }
 
