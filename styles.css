@@ -197,6 +197,34 @@ body::before {
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
+    cursor: pointer;
+}
+
+.video-placeholder::after {
+    content: 'HERO FILM PLACEHOLDER\ASLOW DOLLY THROUGH PALE CORRIDORS';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--soft-aqua);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    text-align: center;
+    letter-spacing: 0.1em;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    white-space: pre-line;
+    line-height: 1.4;
+}
+
+.video-placeholder:hover::after {
+    opacity: 0.7;
+}
+
+.video-placeholder:hover .corridor-animation {
+    opacity: 0.3;
 }
 
 .corridor-animation {
@@ -727,4 +755,3 @@ section.active {
     98% { transform: translateX(-1px) skew(-0.1deg); }
     99% { transform: translateX(1px) skew(0.2deg); }
 }
-
