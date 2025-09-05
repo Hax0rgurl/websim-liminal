@@ -2,6 +2,7 @@ class LiminalSpace {
     constructor() {
         this.currentSection = 'home';
         this.currentImageIndex = 0;
+        this.currentArticle = 'threshold';
         this.glitchLevel = 1;
         this.blueprintActive = false;
         this.audioEnabled = false;
@@ -14,6 +15,7 @@ class LiminalSpace {
     init() {
         this.setupNavigation();
         this.setupGallery();
+        this.setupLore();
         this.setupControls();
         this.setupLightbox();
         this.setupCursor();
@@ -212,6 +214,38 @@ class LiminalSpace {
             
             galleryGrid.appendChild(galleryItem);
         });
+    }
+
+    setupLore() {
+        const loreNavBtns = document.querySelectorAll('.lore-nav-btn');
+        
+        loreNavBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const articleId = btn.dataset.article;
+                this.switchArticle(articleId);
+            });
+        });
+    }
+
+    switchArticle(articleId) {
+        // Update nav button states
+        document.querySelectorAll('.lore-nav-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        document.querySelector(`[data-article="${articleId}"]`).classList.add('active');
+
+        // Update article visibility
+        document.querySelectorAll('.lore-article').forEach(article => {
+            article.classList.remove('active');
+        });
+        document.getElementById(`${articleId}-article`).classList.add('active');
+
+        // Update counter
+        const articles = ['threshold', 'poolrooms', 'fluorescent', 'exit', 'carpet', 'maintenance'];
+        const currentIndex = articles.indexOf(articleId) + 1;
+        document.getElementById('article-counter').textContent = `${currentIndex} / ${articles.length}`;
+
+        this.currentArticle = articleId;
     }
 
     setupLightbox() {
@@ -450,4 +484,3 @@ class LiminalSpace {
 document.addEventListener('DOMContentLoaded', () => {
     new LiminalSpace();
 });
-
