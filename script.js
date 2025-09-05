@@ -2,7 +2,6 @@ class LiminalSpace {
     constructor() {
         this.currentSection = 'home';
         this.currentImageIndex = 0;
-        this.currentArticle = 'threshold';
         this.glitchLevel = 1;
         this.blueprintActive = false;
         this.audioEnabled = false;
@@ -15,7 +14,6 @@ class LiminalSpace {
     init() {
         this.setupNavigation();
         this.setupGallery();
-        this.setupLore();
         this.setupControls();
         this.setupLightbox();
         this.setupCursor();
@@ -35,7 +33,8 @@ class LiminalSpace {
                 description: 'The endless office maze. Yellow walls, buzzing fluorescents, and the smell of old moist carpet.',
                 coords: '34.0522°N, 118.2437°W',
                 notes: 'First documented threshold. Entry point for most wanderers. Approximately 600 million square miles of office space.',
-                exif: 'Captured: 1991-03-15 | Depth: Unknown | Temperature: 22°C'
+                exif: 'Captured: 1991-03-15 | Depth: Unknown | Temperature: 22°C',
+                image: { webp: 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1400&q=80', jpg: 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1400&q=60' }
             },
             {
                 id: 'level-1',
@@ -43,7 +42,8 @@ class LiminalSpace {
                 description: 'Concrete maintenance halls with exposed pipes and the distant hum of machinery.',
                 coords: '40.7128°N, 74.0060°W',
                 notes: 'Industrial limbo. No windows. Time moves differently here.',
-                exif: 'Captured: 1994-07-22 | Depth: Sub-basement | Temperature: 18°C'
+                exif: 'Captured: 1994-07-22 | Depth: Sub-basement | Temperature: 18°C',
+                image: { webp: 'https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1400&q=80', jpg: 'https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1400&q=60' }
             },
             {
                 id: 'level-2',
@@ -51,7 +51,8 @@ class LiminalSpace {
                 description: 'Dark maintenance tunnels with concrete walls and the occasional maintenance door.',
                 coords: '51.5074°N, 0.1278°W',
                 notes: 'The sound of water dripping echoes endlessly. Maintenance logs found dating back to 1962.',
-                exif: 'Captured: 1998-11-03 | Depth: -50m | Temperature: 15°C'
+                exif: 'Captured: 1998-11-03 | Depth: -50m | Temperature: 15°C',
+                image: { webp: 'https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?auto=format&fit=crop&w=1400&q=80', jpg: 'https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?auto=format&fit=crop&w=1400&q=60' }
             },
             {
                 id: 'level-3',
@@ -198,7 +199,7 @@ class LiminalSpace {
             galleryItem.dataset.index = index;
             
             galleryItem.innerHTML = `
-                <div class="gallery-item-image">
+                <div class="gallery-item-image" style="background-image: url('${item.image.webp}'); background-size: cover; background-position: center;">
                     <span>${item.title}</span>
                 </div>
                 <div class="gallery-item-coords">${item.coords}</div>
@@ -214,38 +215,6 @@ class LiminalSpace {
             
             galleryGrid.appendChild(galleryItem);
         });
-    }
-
-    setupLore() {
-        const loreNavBtns = document.querySelectorAll('.lore-nav-btn');
-        
-        loreNavBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const articleId = btn.dataset.article;
-                this.switchArticle(articleId);
-            });
-        });
-    }
-
-    switchArticle(articleId) {
-        // Update nav button states
-        document.querySelectorAll('.lore-nav-btn').forEach(btn => {
-            btn.classList.remove('active');
-        });
-        document.querySelector(`[data-article="${articleId}"]`).classList.add('active');
-
-        // Update article visibility
-        document.querySelectorAll('.lore-article').forEach(article => {
-            article.classList.remove('active');
-        });
-        document.getElementById(`${articleId}-article`).classList.add('active');
-
-        // Update counter
-        const articles = ['threshold', 'poolrooms', 'fluorescent', 'exit', 'carpet', 'maintenance'];
-        const currentIndex = articles.indexOf(articleId) + 1;
-        document.getElementById('article-counter').textContent = `${currentIndex} / ${articles.length}`;
-
-        this.currentArticle = articleId;
     }
 
     setupLightbox() {
@@ -289,7 +258,8 @@ class LiminalSpace {
         
         // Show placeholder image
         const lightboxImage = document.getElementById('lightboxImage');
-        lightboxImage.src = '';
+        // prefer webp (unsplash will serve modern formats), fallback to jpg
+        lightboxImage.src = item.image.webp || item.image.jpg || '';
         lightboxImage.alt = item.title;
         
         lightbox.classList.add('active');
