@@ -14,7 +14,6 @@ class LiminalSpace {
     init() {
         this.setupNavigation();
         this.setupGallery();
-        this.setupLoreInteractivity();
         this.setupControls();
         this.setupLightbox();
         this.setupCursor();
@@ -73,9 +72,9 @@ class LiminalSpace {
             {
                 id: 'level-4',
                 title: 'LEVEL 4',
-                description: 'Nonsensical office layout. Every desk is turned to face the blank concrete walls, rendering them unusable.',
+                description: 'The Abandoned Office. Every desk is turned to face the wall. Silent monitors glow with static.',
                 coords: '48.8566°N, 2.3522°E',
-                notes: 'Corporate purgatory. All furniture is bolted to the floor in reverse. Computers display a single blinking cursor.',
+                notes: 'The "Wrong-Way Office". Logic dictates desks face the room; Level 4 dictates they face the void. Documentation suggests the desks move when not observed.',
                 exif: 'Captured: 2003-09-12 | Depth: Floor 73 | Temperature: 21°C',
                 image: 'level_4.png'
             },
@@ -207,25 +206,6 @@ class LiminalSpace {
         document.getElementById(sectionId).classList.add('active');
 
         this.currentSection = sectionId;
-    }
-
-    setupLoreInteractivity() {
-        document.querySelectorAll('.lore-entry').forEach(entry => {
-            entry.addEventListener('click', () => {
-                // Flash glitch effect when lore is clicked
-                this.glitchLevel = 3;
-                this.applyGlitchEffect();
-                
-                const originalText = entry.querySelector('p').textContent;
-                entry.querySelector('p').textContent = "ACCESSING_ENCRYPTED_DATA...";
-                
-                setTimeout(() => {
-                    this.glitchLevel = 1;
-                    this.applyGlitchEffect();
-                    entry.querySelector('p').textContent = originalText;
-                }, 1000);
-            });
-        });
     }
 
     setupGallery() {
