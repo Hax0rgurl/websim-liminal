@@ -17,6 +17,7 @@ class LiminalSpace {
         this.setupControls();
         this.setupLightbox();
         this.setupCursor();
+        this.setupLoreInteractions();
         this.setupKeyboardShortcuts();
         this.applyGlitchEffect();
         this.setupTerminalFeed();
@@ -72,9 +73,9 @@ class LiminalSpace {
             {
                 id: 'level-4',
                 title: 'LEVEL 4',
-                description: 'The Abandoned Office. Every desk is turned to face the wall. Silent monitors glow with static.',
+                description: 'Office space but wrong. Desks face walls. Phones ring but no one answers.',
                 coords: '48.8566°N, 2.3522°E',
-                notes: 'The "Wrong-Way Office". Logic dictates desks face the room; Level 4 dictates they face the void. Documentation suggests the desks move when not observed.',
+                notes: 'Corporate purgatory. Coffee cups still warm. Computer screens show ERROR 404.',
                 exif: 'Captured: 2003-09-12 | Depth: Floor 73 | Temperature: 21°C',
                 image: 'level_4.png'
             },
@@ -388,6 +389,38 @@ class LiminalSpace {
         source.connect(gainNode);
         gainNode.connect(this.audioContext.destination);
         source.start();
+    }
+
+    setupLoreInteractions() {
+        const loreEntries = document.querySelectorAll('.lore-entry');
+        loreEntries.forEach(entry => {
+            entry.addEventListener('click', () => {
+                entry.classList.toggle('expanded');
+                
+                // Trigger a terminal message for immersion
+                const feed = document.getElementById('terminalFeed');
+                const line = document.createElement('div');
+                line.className = 'feed-line';
+                line.textContent = `> ACCESSING_SECURED_FILE: ${entry.querySelector('h3').textContent.replace(' ', '_')}`;
+                feed.appendChild(line);
+                if (feed.children.length > 5) feed.removeChild(feed.firstChild);
+                
+                // Play a subtle click sound if audio is on
+                if (this.audioEnabled && this.audioContext) {
+                    const osc = this.audioContext.createOscillator();
+                    const gain = this.audioContext.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(150, this.audioContext.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(40, this.audioContext.currentTime + 0.1);
+                    gain.gain.setValueAtTime(0.05, this.audioContext.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, this.audioContext.currentTime + 0.1);
+                    osc.connect(gain);
+                    gain.connect(this.audioContext.destination);
+                    osc.start();
+                    osc.stop(this.audioContext.currentTime + 0.1);
+                }
+            });
+        });
     }
 
     setupCursor() {
