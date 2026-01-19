@@ -77,9 +77,9 @@ function renderApp() {
             <header>
                 <div class="brand">
                     <img src="sigil.png" alt="Sigil" class="logo-img">
-                    <div class="brand-text">LIMINAL<span style="opacity:0.5">.SYS</span></div>
+                    <div class="brand-text">LIMINALSPACE<span style="opacity:0.5">.CLICK</span></div>
                 </div>
-                <div class="status-badge">CONN: UNSTABLE</div>
+                <div class="status-badge">CONN: ENCRYPTED</div>
             </header>
             
             <div class="viewer" id="viewer">
@@ -293,19 +293,33 @@ window.addEventListener('load', () => {
         
         if (pct === 100) {
             clearInterval(int);
-            gsap.to(loader, {
-                opacity: 0,
-                duration: 1,
-                pointerEvents: 'none',
-                onComplete: () => {
-                    renderApp();
-                }
+            // Change text to prompt user interaction for audio policy
+            loader.innerHTML = `
+                <div class="loader-text" style="cursor: pointer; border: 1px solid var(--neon-aqua); padding: 20px;">INITIALIZE SYSTEM</div>
+                <div style="margin-top: 20px; font-size: 0.8rem; opacity: 0.7;">ASSETS LOADED // WAITING FOR INPUT</div>
+            `;
+            
+            const startBtn = loader.querySelector('.loader-text');
+            startBtn.addEventListener('click', () => {
+                initAudio();
+                playClick();
+                
+                // dramatic entry
+                gsap.to(loader, {
+                    backgroundColor: '#fff',
+                    duration: 0.1,
+                    yoyo: true,
+                    repeat: 1,
+                    onComplete: () => {
+                        gsap.to(loader, {
+                            opacity: 0,
+                            duration: 1.5,
+                            pointerEvents: 'none',
+                            onComplete: renderApp
+                        });
+                    }
+                });
             });
         }
     }, 30);
-    
-    // Add global click listener for audio context unlock
-    document.body.addEventListener('click', () => {
-        if (!isAudioInit) initAudio();
-    }, { once: true });
 });

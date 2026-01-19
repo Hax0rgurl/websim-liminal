@@ -94,5 +94,65 @@ export const levels = [
         image: "level_run.png",
         theme: "#ff0000", // Red
         glitchFactor: 0.8
+    },
+    {
+        id: "lvl_3",
+        title: "LEVEL 3",
+        subtitle: "Electrical Station",
+        class: "CLASS 4",
+        safety: "Unsafe",
+        entities: "Moderate",
+        description: "A series of long, dark, twisting hallways with low ceilings. The walls are made of brick and are lined with copper pipes and electrical wires. The sound of machinery is deafening.",
+        image: "level_electrical.png",
+        theme: "#663300", // Dark Brown
+        glitchFactor: 0.4
+    },
+    {
+        id: "lvl_6",
+        title: "LEVEL 6",
+        subtitle: "Lights Out",
+        class: "CLASS Variable",
+        safety: "Unsafe",
+        entities: "Unknown",
+        description: "An infinite expanse of absolute darkness. No light sources function here. You can feel walls made of cold metal, but you cannot see them. Hallucinations are common. Stay quiet.",
+        image: "level_habitable.png", // Placeholder, will be darkened by CSS
+        theme: "#111111", // Black
+        glitchFactor: 0.9
+    },
+    {
+        id: "lvl_74",
+        title: "LEVEL 74",
+        subtitle: "Stage Fright",
+        class: "CLASS 3",
+        safety: "Unsafe",
+        entities: "Low",
+        description: "The stage is set. The red curtains are heavy with dust. A single spotlight illuminates the center. Do not perform if asked. The audience is watching from the dark, but they are not human.",
+        image: "level_stage.png",
+        theme: "#8b0000", // Dark Red
+        glitchFactor: 0.5
+    },
+    {
+        id: "lvl_94",
+        title: "LEVEL 94",
+        subtitle: "Motion",
+        class: "CLASS 2",
+        safety: "Secure",
+        entities: "Minimal",
+        description: "A town that appears to be constructed from clay and early computer animation. The sky is always night. The hills roll unnaturally. It feels like a dream you had when you were a child.",
+        image: "level_sublimity.png",
+        theme: "#7cfc00", // Lawn Green
+        glitchFactor: 0.25
+    },
+    {
+        id: "lvl_3999",
+        title: "LEVEL 3999",
+        subtitle: "The True End",
+        class: "CLASS 0",
+        safety: "Safe",
+        entities: "None",
+        description: "An infinite arcade with glass walkways suspended in a neon void. Games from every era exist here. You are given a task list. Complete it, and you might just leave the Backrooms forever.",
+        image: "level_arcade.png",
+        theme: "#ff00ff", // Neon Magenta
+        glitchFactor: 0.1
     }
 ];
