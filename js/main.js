@@ -1,4 +1,4 @@
-import { initBackground } from './background.js';
+import { spawnBackground } from './background.js';
 import { levels } from './levels.js';
 import { gsap } from 'gsap';
 
@@ -12,6 +12,24 @@ let gainNode;
 const app = document.getElementById('app');
 const loader = document.getElementById('loader');
 const loadPct = document.getElementById('load-pct');
+const clickSfx = document.getElementById('sfx-click');
+const hoverSfx = document.getElementById('sfx-hover');
+
+function playClick() {
+    if (clickSfx) {
+        clickSfx.currentTime = 0;
+        clickSfx.volume = 0.5;
+        clickSfx.play().catch(() => {});
+    }
+}
+
+function playHover() {
+    if (hoverSfx) {
+        hoverSfx.currentTime = 0;
+        hoverSfx.volume = 0.2;
+        hoverSfx.play().catch(() => {});
+    }
+}
 
 // --- AUDIO SYSTEM ---
 async function initAudio() {
@@ -69,15 +87,30 @@ function renderApp() {
             </div>
 
             <div class="controls">
-                <button class="nav-btn" id="prev-btn">&lt; PREV</button>
-                <div style="font-size: 0.8rem; letter-spacing: 2px;">LVL <span id="idx-disp">00</span></div>
-                <button class="nav-btn" id="next-btn">NEXT &gt;</button>
+                <button class="nav-btn" id="prev-btn" aria-label="Previous Level">&lt; PREV</button>
+                <div class="level-indicator">
+                    <span style="font-size: 0.7rem; opacity: 0.5; display: block; margin-bottom: 2px;">FILE ID</span>
+                    <span id="idx-disp" style="font-size: 1.2rem; color: white;">00</span> <span style="font-size: 0.8rem; opacity: 0.5;">/ 08</span>
+                </div>
+                <button class="nav-btn" id="next-btn" aria-label="Next Level">NEXT &gt;</button>
             </div>
         </div>
     `;
 
-    document.getElementById('prev-btn').addEventListener('click', () => changeLevel(-1));
-    document.getElementById('next-btn').addEventListener('click', () => changeLevel(1));
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+
+    prevBtn.addEventListener('click', () => { playClick(); changeLevel(-1); });
+    nextBtn.addEventListener('click', () => { playClick(); changeLevel(1); });
+    
+    prevBtn.addEventListener('mouseenter', playHover);
+    nextBtn.addEventListener('mouseenter', playHover);
+
+    // Keyboard Navigation
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { playClick(); changeLevel(-1); }
+        if (e.key === 'ArrowRight') { playClick(); changeLevel(1); }
+    });
     
     // Initial Level Load
     loadLevel(0);
@@ -110,29 +143,34 @@ function loadLevel(index) {
     
     document.getElementById('idx-disp').innerText = String(index).padStart(2, '0');
 
+    // Update theme based on level danger
+    const themeColor = level.theme || '#0ff';
+    document.documentElement.style.setProperty('--neon-aqua', themeColor);
+
     // Create new card off-screen or faded
     const cardHTML = `
-        <div class="level-card" id="card-${index}">
+        <div class="level-card" id="card-${index}" style="border-color: ${themeColor}; box-shadow: 0 0 20px ${themeColor}20;">
             <div class="card-image-container">
                 <img src="${level.image}" alt="${level.title}" class="level-img">
+                <div class="scan-line"></div>
                 <div class="glitch-overlay"></div>
             </div>
             <div class="card-content">
                 <div class="level-header">
-                    <h2 class="level-title glitch-text" data-text="${level.title}">${level.title}</h2>
-                    <span class="level-class" style="color: ${level.class.includes('5') ? 'var(--danger)' : 'var(--warning)'}">${level.class}</span>
+                    <h2 class="level-title glitch-text" data-text="${level.title}" style="text-shadow: 2px 2px 0 #000;">${level.title}</h2>
+                    <span class="level-class" style="color: ${themeColor}; border: 1px solid ${themeColor}; padding: 2px 6px; font-size: 0.8rem;">${level.class}</span>
                 </div>
-                <div style="font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--neon-aqua);">${level.subtitle}</div>
-                <div class="level-desc">${glitchText(level.description, level.glitchFactor)}</div>
+                <div style="font-size: 0.9rem; margin-bottom: 0.8rem; color: ${themeColor}; letter-spacing: 1px; font-weight: bold; text-transform: uppercase;">// ${level.subtitle}</div>
+                <div class="level-desc" style="border-left-color: ${themeColor};">${glitchText(level.description, level.glitchFactor)}</div>
                 
-                <div class="data-grid">
+                <div class="data-grid" style="border-top-color: ${themeColor}40;">
                     <div class="data-item">
                         <span>SAFETY</span>
-                        ${level.safety}
+                        <b style="color: #fff;">${level.safety}</b>
                     </div>
                     <div class="data-item">
                         <span>ENTITIES</span>
-                        ${level.entities}
+                        <b style="color: #fff;">${level.entities}</b>
                     </div>
                 </div>
             </div>
@@ -244,7 +282,7 @@ function startGlitchEffect(cardElement) {
 
 // --- INITIALIZATION FLOW ---
 window.addEventListener('load', () => {
-    initBackground();
+    spawnBackground();
     
     // Simulating loading
     let pct = 0;

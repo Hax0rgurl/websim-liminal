@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export function initBackground() {
+export function spawnBackground() {
     const canvas = document.querySelector('#bg-canvas');
     if (!canvas) return;
     

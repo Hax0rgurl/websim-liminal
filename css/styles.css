@@ -137,7 +137,23 @@ header {
     width: 100%;
     height: 280px;
     overflow: hidden;
-    border-bottom: 1px solid var(--neon-aqua);
+    border-bottom: 1px solid currentColor;
+}
+
+.scan-line {
+    position: absolute;
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.5);
+    opacity: 0.3;
+    animation: scan-img 3s linear infinite;
+    z-index: 5;
+    pointer-events: none;
+}
+
+@keyframes scan-img {
+    0% { top: -10%; }
+    100% { top: 110%; }
 }
 
 .level-img {
@@ -227,31 +243,33 @@ header {
     align-items: center;
     padding-top: 20px;
     margin-top: 20px;
-    border-top: 1px solid rgba(0, 255, 255, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    z-index: 100;
 }
 
 .nav-btn {
-    background: transparent;
+    background: rgba(0,0,0,0.5);
     border: 1px solid var(--neon-aqua);
     color: var(--neon-aqua);
     padding: 12px 25px;
     font-family: 'Share Tech Mono', monospace;
     font-size: 1rem;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all 0.1s;
     text-transform: uppercase;
     position: relative;
     overflow: hidden;
+    z-index: 101;
 }
 
 .nav-btn:hover {
-    background: rgba(0, 255, 255, 0.1);
+    background: var(--neon-aqua);
+    color: #000;
     box-shadow: 0 0 15px var(--neon-aqua);
-    text-shadow: 0 0 5px var(--neon-aqua);
 }
 
 .nav-btn:active {
-    background: rgba(0, 255, 255, 0.3);
+    transform: scale(0.98);
 }
 
 /* Post Processing Overlay */
