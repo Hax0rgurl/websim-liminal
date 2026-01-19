@@ -3,70 +3,78 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>LIMINALSPACE.CLICK</title>
-    <link rel="stylesheet" href="css/main.css">
-    <link rel="stylesheet" href="css/crt.css">
-    <!-- Import Map for modules -->
+    <title>LIMINAL SPACE</title>
+    <link rel="stylesheet" href="styles.css">
     <script type="importmap">
         {
             "imports": {
                 "three": "https://esm.sh/three@0.160.0",
-                "gsap": "https://esm.sh/gsap@3.12.5"
+                "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/"
             }
         }
     </script>
 </head>
 <body>
-    <!-- Background Canvas for dynamic haze/grid -->
-    <canvas id="bg-canvas"></canvas>
-
-    <!-- Main UI Container -->
-    <main id="app">
-        <header class="glass-panel">
-            <div class="logo">
-                <span class="logo-text">LIMINAL<span class="highlight">SPACE</span></span>
-                <div class="sigil" id="sigil-glyph"></div>
-            </div>
-            <div class="status-indicator">
-                <span class="blink">●</span> CONNECTED
-            </div>
-        </header>
-
-        <!-- Gallery Viewport -->
-        <section id="gallery-container" class="glass-panel">
-            <div id="gallery-track">
-                <!-- Gallery Items injected by JS -->
-            </div>
-            
-            <div class="gallery-controls">
-                <div class="nav-btn prev" data-dir="-1">&lt;</div>
-                <div class="level-indicator">LEVEL <span id="current-level">00</span></div>
-                <div class="nav-btn next" data-dir="1">&gt;</div>
-            </div>
-
-            <div class="data-readout">
-                <h2 id="level-title">LOADING_ARCHIVE...</h2>
-                <p id="level-desc" class="scramble-text">INITIALIZING...</p>
-                <div class="meta-tags" id="level-meta"></div>
-            </div>
-        </section>
-
-        <footer class="glass-panel">
-            <div class="system-log" id="sys-log">
-                > SYSTEM_READY
-            </div>
-            <div class="version">v.9.0.2 [UNSTABLE]</div>
-        </footer>
-    </main>
-
-    <!-- Post-Processing Overlays -->
+    <!-- CRT Overlay System -->
     <div class="crt-overlay">
         <div class="scanlines"></div>
         <div class="vignette"></div>
         <div class="noise"></div>
     </div>
 
-    <script type="module" src="js/main.js"></script>
+    <!-- Background Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Main UI Container -->
+    <main id="app">
+        <header class="top-bar">
+            <div class="logo-container">
+                <img src="logo_sigil.png" alt="Sigil" class="sigil-icon">
+                <h1 class="glitch-text" data-text="LIMINALSPACE">LIMINALSPACE</h1>
+            </div>
+            <div class="system-status">
+                <span class="blink">CONN_ESTABLISHED</span>
+                <span id="coord-display">X:00 Y:00</span>
+            </div>
+        </header>
+
+        <!-- Navigation / Level Selector -->
+        <section id="gallery-view" class="active">
+            <div class="gallery-track" id="gallery-track">
+                <!-- Levels injected via JS -->
+            </div>
+        </section>
+
+        <!-- Detail Modal -->
+        <div id="level-modal" class="modal hidden">
+            <div class="modal-content glass-panel">
+                <button class="close-btn">[ CLOSE STREAM ]</button>
+                <div class="modal-body">
+                    <div class="image-frame">
+                        <img id="modal-img" src="" alt="">
+                        <div class="chromatic-shift"></div>
+                    </div>
+                    <div class="data-panel">
+                        <h2 id="modal-title" class="neon-text"></h2>
+                        <div class="meta-grid">
+                            <div class="meta-item"><span>CLASS:</span> <span id="modal-class"></span></div>
+                            <div class="meta-item"><span>SAFETY:</span> <span id="modal-safety"></span></div>
+                        </div>
+                        <p id="modal-desc" class="terminal-type"></p>
+                        <div class="arg-trigger" id="arg-element">
+                            <span class="hidden-glyph">👁</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <div class="audio-controls">
+        <button id="audio-toggle">INIT AUDIO</button>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
