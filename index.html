@@ -3,78 +3,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>LIMINAL SPACE</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>LIMINALSPACE.CLICK</title>
+    <link rel="stylesheet" href="style.css">
     <script type="importmap">
         {
             "imports": {
                 "three": "https://esm.sh/three@0.160.0",
-                "three/addons/": "https://esm.sh/three@0.160.0/examples/jsm/"
+                "gsap": "https://esm.sh/gsap@3.12.5"
             }
         }
     </script>
 </head>
 <body>
-    <!-- CRT Overlay System -->
+    <!-- WebGL Background Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- CRT & Vignette Overlay (Pointer events none) -->
     <div class="crt-overlay">
         <div class="scanlines"></div>
         <div class="vignette"></div>
-        <div class="noise"></div>
     </div>
 
-    <!-- Background Canvas -->
-    <canvas id="bg-canvas"></canvas>
-
-    <!-- Main UI Container -->
+    <!-- Main Interface -->
     <main id="app">
-        <header class="top-bar">
-            <div class="logo-container">
-                <img src="logo_sigil.png" alt="Sigil" class="sigil-icon">
-                <h1 class="glitch-text" data-text="LIMINALSPACE">LIMINALSPACE</h1>
+        <header class="ui-header">
+            <div class="brand">
+                <img src="sigil.png" alt="Sigil" class="sigil-icon">
+                <span class="logo-text" data-glitch="LIMINAL">LIMINAL</span>
             </div>
-            <div class="system-status">
-                <span class="blink">CONN_ESTABLISHED</span>
-                <span id="coord-display">X:00 Y:00</span>
+            <div class="status-indicator">
+                <span class="blink">REC</span>
+                <span class="time-code">00:00:00</span>
             </div>
         </header>
 
-        <!-- Navigation / Level Selector -->
-        <section id="gallery-view" class="active">
-            <div class="gallery-track" id="gallery-track">
-                <!-- Levels injected via JS -->
-            </div>
-        </section>
-
-        <!-- Detail Modal -->
-        <div id="level-modal" class="modal hidden">
-            <div class="modal-content glass-panel">
-                <button class="close-btn">[ CLOSE STREAM ]</button>
-                <div class="modal-body">
-                    <div class="image-frame">
-                        <img id="modal-img" src="" alt="">
-                        <div class="chromatic-shift"></div>
-                    </div>
-                    <div class="data-panel">
-                        <h2 id="modal-title" class="neon-text"></h2>
-                        <div class="meta-grid">
-                            <div class="meta-item"><span>CLASS:</span> <span id="modal-class"></span></div>
-                            <div class="meta-item"><span>SAFETY:</span> <span id="modal-safety"></span></div>
-                        </div>
-                        <p id="modal-desc" class="terminal-type"></p>
-                        <div class="arg-trigger" id="arg-element">
-                            <span class="hidden-glyph">👁</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        <!-- Gallery Container -->
+        <div id="gallery-container">
+            <div class="loading-state">Initializing Archive...</div>
         </div>
+
+        <footer class="ui-footer">
+            <div class="nav-controls">
+                <button id="prev-btn" class="glass-btn">&lt;</button>
+                <div class="level-counter">DATA: <span id="current-index">01</span>/30</div>
+                <button id="next-btn" class="glass-btn">&gt;</button>
+            </div>
+            <div class="scan-line-anim"></div>
+        </footer>
     </main>
     
-    <div class="audio-controls">
-        <button id="audio-toggle">INIT AUDIO</button>
+    <!-- Audio Context Warning -->
+    <div id="audio-modal" class="glass-panel modal">
+        <p>INITIALIZE AUDIO CONNECTION</p>
+        <button id="start-btn" class="glass-btn pulse">CONNECT</button>
     </div>
 
-    <script type="module" src="src/main.js"></script>
+    <script type="module" src="main.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
