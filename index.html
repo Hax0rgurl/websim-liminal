@@ -26,6 +26,27 @@
         <div class="feed-line">> MONITORING THRESHOLDS...</div>
     </div>
 
+    <!-- Hidden Terminal Overlay -->
+    <div id="terminal-overlay" class="terminal-overlay">
+        <div class="terminal-screen">
+            <div class="terminal-header">
+                <span>LIMINAL_OS [v3.3.0]</span>
+                <span id="terminal-clock">00:00:00</span>
+            </div>
+            <div class="terminal-body" id="terminal-output">
+                <div class="terminal-line">Initializing secure connection...</div>
+                <div class="terminal-line">Connection established.</div>
+                <div class="terminal-line">WARNING: UNREGISTERED USER DETECTED.</div>
+                <div class="terminal-line">Type 'help' for available commands.</div>
+                <br>
+            </div>
+            <div class="terminal-input-line">
+                <span class="prompt">guest@liminal:~$</span>
+                <input type="text" id="terminal-input" autocomplete="off" spellcheck="false">
+            </div>
+        </div>
+    </div>
+
     <nav class="main-nav">
         <div class="nav-content">
             <div class="logo">
@@ -37,7 +58,6 @@
                 <a href="#gallery" class="nav-link">GALLERY</a>
                 <a href="#lore" class="nav-link">LORE</a>
                 <a href="#about" class="nav-link">ARCHIVE</a>
-                <a href="#terminal" class="nav-link secret-link" id="secretNavLink" style="display: none; color: var(--danger);">[REDACTED]</a>
             </div>
         </div>
     </nav>
@@ -91,36 +111,6 @@
             </div>
         </section>
 
-        <section id="terminal" class="terminal-section">
-            <div class="section-header">
-                <h2 class="section-title">DECRYPT</h2>
-                <p class="section-subtitle">ROOT ACCESS REQUIRED</p>
-            </div>
-            <div class="terminal-container">
-                <div class="terminal-window">
-                    <div class="terminal-header">
-                        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-                        <span class="terminal-title">LIMINAL_OS_v0.4.2</span>
-                    </div>
-                    <div class="terminal-body" id="terminalBody">
-                        <div class="terminal-output">READY FOR INPUT...</div>
-                        <div class="terminal-input-line">
-                            <span class="prompt">></span>
-                            <input type="text" id="commandInput" autofocus spellcheck="false" autocomplete="off">
-                        </div>
-                    </div>
-                </div>
-                <div class="terminal-hints">
-                    <h4>SYSTEM_HINTS</h4>
-                    <ul>
-                        <li>LEVEL_04: WHERE DO THE EMPLOYEES LOOK?</li>
-                        <li>LEVEL_05: THE ROOM THAT IS ALWAYS OCCUPIED</li>
-                        <li>LEVEL_37: THE TEMPERATURE OF STILLNESS</li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-
         <section id="about" class="about-section">
             <div class="section-header">
                 <h2 class="section-title">ARCHIVE</h2>
@@ -145,6 +135,27 @@
                         <label>Ambient Audio</label>
                         <button id="audioToggle" class="control-button">OFF</button>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hidden Level Section -->
+        <section id="level-run" class="secret-section">
+            <div class="red-overlay"></div>
+            <div class="secret-content">
+                <div class="warning-banner">
+                    <span>⚠ CRITICAL FAIL ⚠</span>
+                    <span>RUN FOR YOUR LIFE</span>
+                    <span>⚠ CRITICAL FAIL ⚠</span>
+                </div>
+                <div class="secret-image-container">
+                    <img src="level_run.png" alt="RUN">
+                </div>
+                <div class="secret-text">
+                    <h1>LEVEL !</h1>
+                    <p>YOU SHOULD NOT BE HERE. THE ENTITIES ARE ALERTED.</p>
+                    <p>DISTANCE: 10KM. SURVIVAL CHANCE: 0.0%</p>
+                    <button id="emergency-exit" class="cta-button danger-btn">EMERGENCY EXIT</button>
                 </div>
             </div>
         </section>

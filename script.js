@@ -7,8 +7,6 @@ class LiminalSpace {
         this.audioEnabled = false;
         
         this.galleryData = this.generateGalleryData();
-        this.unlockedLevels = new Set(['level-0', 'level-1', 'level-2', 'level-3', 'level-4', 'level-5', 'level-6', 'level-7', 'level-8', 'level-9', 'level-10', 'level-11', 'level-37', 'level-188']);
-        this.breachMode = false;
         
         this.init();
     }
@@ -23,7 +21,6 @@ class LiminalSpace {
         this.setupKeyboardShortcuts();
         this.applyGlitchEffect();
         this.setupTerminalFeed();
-        this.setupConsole();
         
         // Dynamic title text for glitch
         document.querySelectorAll('.line').forEach(line => {
@@ -33,6 +30,13 @@ class LiminalSpace {
         // Check for time-based ARG events
         this.checkTimeEvents();
         setInterval(() => this.checkTimeEvents(), 60000); // Check every minute
+        
+        // Start Secrets
+        this.initSecrets();
+    }
+
+    initSecrets() {
+        new SecretManager(this);
     }
 
     generateGalleryData() {
@@ -164,14 +168,13 @@ class LiminalSpace {
                 image: 'level_188.png'
             },
             {
-                id: 'level-inf',
+                id: 'level-9223372036854775807',
                 title: 'LEVEL ∞',
                 description: 'The place between places. Where documentation ends and experience begins.',
                 coords: '∞.∞∞∞∞°∞, ∞.∞∞∞∞°∞',
                 notes: 'Error: Memory overflow. Cannot compute. Do not seek. Do not find.',
                 exif: 'Captured: ERROR | Depth: NULL | Temperature: undefined',
-                image: 'level_inf.png',
-                secret: true
+                image: 'level_inf.png'
             }
         ];
         
@@ -215,11 +218,8 @@ class LiminalSpace {
 
     setupGallery() {
         const galleryGrid = document.getElementById('galleryGrid');
-        galleryGrid.innerHTML = '';
         
         this.galleryData.forEach((item, index) => {
-            if (item.secret && !this.unlockedLevels.has(item.id)) return;
-
             const galleryItem = document.createElement('div');
             galleryItem.className = 'gallery-item';
             galleryItem.dataset.index = index;
@@ -329,28 +329,15 @@ class LiminalSpace {
 
         blueprintToggle.addEventListener('click', () => {
             this.toggleBlueprint();
-            this.playSound('click.mp3');
         });
 
         glitchSlider.addEventListener('input', (e) => {
             this.glitchLevel = parseInt(e.target.value);
             this.applyGlitchEffect();
-            if (this.glitchLevel > 2) this.playSound('asset_name.mp3');
         });
 
         audioToggle.addEventListener('click', () => {
             this.toggleAudio();
-        });
-
-        // Logo click secret
-        let logoClicks = 0;
-        document.querySelector('.logo').addEventListener('click', () => {
-            logoClicks++;
-            this.playSound('click.mp3');
-            if (logoClicks >= 5) {
-                this.triggerBreach();
-                logoClicks = 0;
-            }
         });
     }
 
@@ -441,108 +428,6 @@ class LiminalSpace {
                 }
             });
         });
-    }
-
-    setupConsole() {
-        const input = document.getElementById('commandInput');
-        const output = document.querySelector('.terminal-output');
-
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                const cmd = input.value.trim().toUpperCase();
-                this.processCommand(cmd, output);
-                input.value = '';
-            }
-        });
-    }
-
-    processCommand(cmd, output) {
-        let response = `\n> ${cmd}\n`;
-        this.playSound('click.mp3');
-
-        switch(cmd) {
-            case 'HELP':
-                response += "AVAILABLE_COMMANDS: \n- SCAN\n- ACCESS [ID]\n- STATUS\n- CLEAR\n- BYE";
-                break;
-            case 'SCAN':
-                response += "SCANNING_THRESHOLD...\nDETECTION: 15_LEVELS_MAPPED\nANOMALY_DETECTED: [LEVEL_INF]";
-                break;
-            case 'WALL':
-                if (!this.unlockedLevels.has('level-inf')) {
-                    response += "ACCESS_GRANTED. LEVEL_INF_UNLOCKED.";
-                    this.unlockedLevels.add('level-inf');
-                    this.setupGallery();
-                    this.playSound('access_granted.mp3');
-                    this.triggerBreach();
-                } else {
-                    response += "SYSTEM_STABLE. NO_CHANGES_REQUIRED.";
-                }
-                break;
-            case '237':
-                response += "ROOM_237_LOG: 'The hallway never ends. The carpet is damp. They are behind the glass.'";
-                break;
-            case '26':
-                response += "DATA_STRING: 'Still water. Soft light. 26 degrees. Eternal peace found.'";
-                break;
-            case 'STATUS':
-                response += `SYSTEM_INTEGRITY: ${this.breachMode ? 'FAILED' : 'NOMINAL'}\nENTRIES_ACCESSED: ${this.unlockedLevels.size}/15`;
-                break;
-            case 'CLEAR':
-                output.textContent = 'READY FOR INPUT...';
-                return;
-            case 'VOID':
-                this.triggerBreach();
-                response += "BREACH_INITIATED.";
-                break;
-            default:
-                response += "ERROR: UNKNOWN_COMMAND. TYPE 'HELP' FOR ASSISTANCE.";
-                this.playSound('error.mp3');
-        }
-
-        output.textContent += response;
-        output.scrollTop = output.scrollHeight;
-    }
-
-    triggerBreach() {
-        this.breachMode = !this.breachMode;
-        document.body.classList.toggle('breach-active', this.breachMode);
-        document.getElementById('secretNavLink').style.display = this.breachMode ? 'block' : 'none';
-        
-        this.playSound('asset_name.mp3');
-        this.glitchLevel = this.breachMode ? 3 : 1;
-        document.getElementById('glitchSlider').value = this.glitchLevel;
-        this.applyGlitchEffect();
-
-        const feed = document.getElementById('terminalFeed');
-        const line = document.createElement('div');
-        line.className = 'feed-line';
-        line.style.color = 'var(--danger)';
-        line.textContent = `> ${this.breachMode ? 'CRITICAL_BREACH_DETECTED' : 'SYSTEM_RECOVERED'}`;
-        feed.appendChild(line);
-    }
-
-    async playSound(path) {
-        if (!this.audioEnabled) return;
-        
-        try {
-            if (!this.audioContext) {
-                this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-            }
-            if (this.audioContext.state === 'suspended') {
-                await this.audioContext.resume();
-            }
-
-            const response = await fetch(path);
-            const arrayBuffer = await response.arrayBuffer();
-            const buffer = await this.audioContext.decodeAudioData(arrayBuffer);
-            
-            const source = this.audioContext.createBufferSource();
-            source.buffer = buffer;
-            source.connect(this.audioContext.destination);
-            source.start();
-        } catch (e) {
-            console.error("Audio error:", e);
-        }
     }
 
     setupCursor() {
@@ -663,6 +548,275 @@ class LiminalSpace {
             }
         `;
         document.head.appendChild(style);
+    }
+}
+
+class SecretManager {
+    constructor(mainApp) {
+        this.app = mainApp;
+        this.sigilClicks = 0;
+        this.konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+        this.konamiIndex = 0;
+        this.terminalOpen = false;
+        
+        this.setupSigil();
+        this.setupKonami();
+        this.setupTerminal();
+        this.setupRealityCheck();
+        
+        console.log("%c DON'T LOOK BEHIND YOU.", "color: red; font-size: 20px; font-weight: bold; text-shadow: 2px 2px black;");
+        console.log("%c Access terminal via SIGIL sequence...", "color: #33ff00; background: black; padding: 4px;");
+    }
+
+    setupSigil() {
+        const sigil = document.querySelector('.sigil');
+        if (sigil) {
+            sigil.style.cursor = 'pointer';
+            sigil.addEventListener('click', () => {
+                this.sigilClicks++;
+                
+                // Visual feedback
+                sigil.style.color = '#FF2A6D';
+                setTimeout(() => sigil.style.color = '', 200);
+
+                if (this.sigilClicks === 5) {
+                    this.toggleTerminal();
+                    this.sigilClicks = 0;
+                }
+            });
+        }
+    }
+
+    setupKonami() {
+        document.addEventListener('keydown', (e) => {
+            if (e.key === this.konamiCode[this.konamiIndex]) {
+                this.konamiIndex++;
+                if (this.konamiIndex === this.konamiCode.length) {
+                    this.triggerKonami();
+                    this.konamiIndex = 0;
+                }
+            } else {
+                this.konamiIndex = 0;
+            }
+        });
+    }
+
+    triggerKonami() {
+        document.body.classList.toggle('inverted');
+        this.playSound('glitch');
+        
+        const feed = document.getElementById('terminalFeed');
+        const line = document.createElement('div');
+        line.className = 'feed-line';
+        line.style.color = 'red';
+        line.textContent = '> REALITY_INVERSION_DETECTED';
+        feed.appendChild(line);
+    }
+
+    setupTerminal() {
+        const terminal = document.getElementById('terminal-overlay');
+        const input = document.getElementById('terminal-input');
+        const output = document.getElementById('terminal-output');
+        
+        // Focus input when clicking anywhere in terminal
+        terminal.addEventListener('click', () => input.focus());
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const command = input.value.trim().toLowerCase();
+                this.processCommand(command, output);
+                input.value = '';
+                // scroll to bottom
+                output.scrollTop = output.scrollHeight;
+            }
+            
+            if (e.key === 'Escape') {
+                this.toggleTerminal();
+            }
+        });
+
+        // Emergency exit button
+        const exitBtn = document.getElementById('emergency-exit');
+        if (exitBtn) {
+            exitBtn.addEventListener('click', () => {
+                document.getElementById('level-run').classList.remove('active');
+                document.body.style.overflow = '';
+                this.playSound('click');
+            });
+        }
+    }
+
+    toggleTerminal() {
+        const terminal = document.getElementById('terminal-overlay');
+        const input = document.getElementById('terminal-input');
+        
+        this.terminalOpen = !this.terminalOpen;
+        
+        if (this.terminalOpen) {
+            terminal.classList.add('active');
+            input.focus();
+            this.playSound('click');
+        } else {
+            terminal.classList.remove('active');
+        }
+    }
+
+    processCommand(cmd, output) {
+        this.writeLine(`guest@liminal:~$ ${cmd}`, output, '#33ff00');
+        
+        switch(cmd) {
+            case 'help':
+                this.writeLine("AVAILABLE COMMANDS:", output);
+                this.writeLine("- help: Show this message", output);
+                this.writeLine("- list: List directory contents", output);
+                this.writeLine("- cat [filename]: Read file", output);
+                this.writeLine("- login: Access secured archives", output);
+                this.writeLine("- exit: Close terminal", output);
+                break;
+                
+            case 'list':
+            case 'ls':
+            case 'dir':
+                this.writeLine("sys_config.ini", output);
+                this.writeLine("clues.txt", output);
+                this.writeLine("level_list.dat", output);
+                this.writeLine("RUN.exe", output, 'red');
+                break;
+                
+            case 'cat clues.txt':
+                this.writeLine("CONTENTS OF clues.txt:", output);
+                this.writeLine("The password is the status of Level 4 monitors.", output);
+                this.writeLine("Input format: XXXXXX_XXXXXXX", output);
+                break;
+
+            case 'cat level_list.dat':
+                this.writeLine("Level 0... OK", output);
+                this.writeLine("Level 1... OK", output);
+                this.writeLine("Level !... [REDACTED]", output, 'red');
+                break;
+                
+            case 'cat sys_config.ini':
+                this.writeLine("[BOOT]", output);
+                this.writeLine("reality_anchor=0.4", output);
+                this.writeLine("entities=ACTIVE", output);
+                break;
+
+            case 'run.exe':
+            case './run.exe':
+            case 'open run.exe':
+                this.triggerLevelRun();
+                break;
+
+            case 'exit':
+                this.toggleTerminal();
+                break;
+                
+            case 'login':
+                this.writeLine("ENTER PASSWORD:", output);
+                // Simple state machine for password would be better but keeping it simple:
+                // We'll just ask them to type 'login [password]' effectively or handle next input
+                this.inputState = 'password';
+                break;
+                
+            default:
+                if (cmd.startsWith('login ')) {
+                    const pass = cmd.split(' ')[1];
+                    this.checkPassword(pass, output);
+                } else if (this.inputState === 'password') {
+                    this.checkPassword(cmd, output);
+                    this.inputState = null;
+                } else {
+                    this.writeLine(`Command '${cmd}' not found.`, output, 'red');
+                }
+        }
+    }
+
+    checkPassword(pass, output) {
+        if (pass === 'system_failure' || pass === 'SYSTEM_FAILURE') {
+            this.writeLine("ACCESS GRANTED.", output, '#33ff00');
+            this.writeLine("UNLOCKING LEVEL ! ...", output, 'red');
+            this.playSound('access_granted');
+            setTimeout(() => {
+                this.toggleTerminal();
+                this.triggerLevelRun();
+            }, 1500);
+        } else {
+            this.writeLine("ACCESS DENIED.", output, 'red');
+            this.playSound('access_denied');
+        }
+    }
+
+    triggerLevelRun() {
+        const secretSection = document.getElementById('level-run');
+        secretSection.classList.add('active');
+        document.body.style.overflow = 'hidden';
+        
+        // Intense sound
+        if (this.app.audioEnabled && this.app.audioContext) {
+            const osc = this.app.audioContext.createOscillator();
+            const gain = this.app.audioContext.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(100, this.app.audioContext.currentTime);
+            osc.frequency.linearRampToValueAtTime(50, this.app.audioContext.currentTime + 2);
+            gain.gain.setValueAtTime(0.5, this.app.audioContext.currentTime);
+            
+            osc.connect(gain);
+            gain.connect(this.app.audioContext.destination);
+            osc.start();
+            osc.stop(this.app.audioContext.currentTime + 2);
+        }
+    }
+
+    writeLine(text, container, color = null) {
+        const div = document.createElement('div');
+        div.className = 'terminal-line';
+        div.textContent = text;
+        if (color) div.style.color = color;
+        container.appendChild(div);
+    }
+
+    playSound(type) {
+        // Use basic web audio for feedback
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        
+        if (type === 'click') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(800, ctx.currentTime);
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.05);
+        } else if (type === 'access_denied') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(100, ctx.currentTime + 0.3);
+            gain.gain.setValueAtTime(0.2, ctx.currentTime);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.3);
+        } else if (type === 'access_granted') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(400, ctx.currentTime);
+            osc.frequency.setValueAtTime(600, ctx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.2, ctx.currentTime);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.4);
+        }
+    }
+
+    setupRealityCheck() {
+        const originalTitle = document.title;
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                document.title = "WAKE UP WAKE UP WAKE UP";
+            } else {
+                document.title = originalTitle;
+            }
+        });
     }
 }
 
