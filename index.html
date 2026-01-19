@@ -2,192 +2,41 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LIMINAL</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LIMINALSPACE.CLICK // SYSTEM ROOT</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@100;400&family=Orbitron:wght@300;400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://esm.sh/three@0.160.0",
+                "gsap": "https://esm.sh/gsap@3.12.5"
+            }
+        }
+    </script>
 </head>
 <body>
-    <div class="crt-overlay"></div>
-    <div class="noise-overlay"></div>
-    <div class="scanlines"></div>
-    <div class="blueprint-overlay" id="blueprintOverlay">
-        <div class="blueprint-labels">
-            <span style="top:10%; left:5%">SECTOR_00</span>
-            <span style="top:40%; right:5%">VOID_DATA_LINK</span>
-            <span style="bottom:10%; left:50%">RECURSIVE_ARCHITECTURE_04</span>
-        </div>
-    </div>
-    
-    <div class="terminal-feed" id="terminalFeed">
-        <div class="feed-line">> SYSTEM INITIALIZED</div>
-        <div class="feed-line">> MONITORING THRESHOLDS...</div>
+    <div id="loader">
+        <div class="loader-text">INITIALIZING THRESHOLD...</div>
+        <div style="margin-top: 20px; font-size: 0.8rem; opacity: 0.7;">LOADING ASSETS // <span id="load-pct">0</span>%</div>
     </div>
 
-    <!-- Hidden Terminal Overlay -->
-    <div id="terminal-overlay" class="terminal-overlay">
-        <div class="terminal-screen">
-            <div class="terminal-header">
-                <span>LIMINAL_OS [v3.3.0]</span>
-                <span id="terminal-clock">00:00:00</span>
-            </div>
-            <div class="terminal-body" id="terminal-output">
-                <div class="terminal-line">Initializing secure connection...</div>
-                <div class="terminal-line">Connection established.</div>
-                <div class="terminal-line">WARNING: UNREGISTERED USER DETECTED.</div>
-                <div class="terminal-line">Type 'help' for available commands.</div>
-                <br>
-            </div>
-            <div class="terminal-input-line">
-                <span class="prompt">guest@liminal:~$</span>
-                <input type="text" id="terminal-input" autocomplete="off" spellcheck="false">
-            </div>
-        </div>
-    </div>
+    <!-- Background Experience -->
+    <canvas id="bg-canvas"></canvas>
 
-    <nav class="main-nav">
-        <div class="nav-content">
-            <div class="logo">
-                <span class="wordmark">LIMINAL</span>
-                <span class="sigil">◊</span>
-            </div>
-            <div class="nav-links">
-                <a href="#home" class="nav-link active">THRESHOLD</a>
-                <a href="#gallery" class="nav-link">GALLERY</a>
-                <a href="#lore" class="nav-link">LORE</a>
-                <a href="#about" class="nav-link">ARCHIVE</a>
-            </div>
-        </div>
-    </nav>
+    <!-- Main UI -->
+    <div id="app"></div>
 
-    <main>
-        <section id="home" class="hero-section active">
-            <div class="hero-content">
-                <div class="hero-video-container">
-                    <div class="video-placeholder">
-                        <div class="corridor-animation"></div>
-                    </div>
-                </div>
-                <div class="hero-text">
-                    <h1 class="hero-title">
-                        <span class="line">BETWEEN</span>
-                        <span class="line">SPACES</span>
-                    </h1>
-                    <p class="hero-subtitle">A LIVING ARCHIVE OF DIGITAL LIMINALITY</p>
-                    <button class="cta-button" id="enterButton">
-                        <span>ENTER THE CORRIDOR</span>
-                        <div class="button-glow"></div>
-                    </button>
-                </div>
-            </div>
-        </section>
+    <!-- Post-Processing Effects -->
+    <div id="crt-overlay"></div>
+    <div id="scanline"></div>
+    <div id="vignette"></div>
 
-        <section id="gallery" class="gallery-section">
-            <div class="section-header">
-                <h2 class="section-title">FIFTEEN LEVELS</h2>
-                <p class="section-subtitle">DOCUMENTED THRESHOLDS</p>
-            </div>
-            <div class="gallery-grid" id="galleryGrid">
-                <!-- Gallery items will be generated by JS -->
-            </div>
-        </section>
-
-        <section id="lore" class="lore-section">
-            <div class="section-header">
-                <h2 class="section-title">ATMOSPHERES</h2>
-                <p class="section-subtitle">ESSAYS ON NON-PLACES</p>
-            </div>
-            <div class="lore-content">
-                <article class="lore-entry">
-                    <h3>THE THRESHOLD PRINCIPLE</h3>
-                    <p>Spaces exist between spaces. In the periphery of perception, where fluorescent light meets endless carpet, something waits. Not malevolent. Not benevolent. Simply... present.</p>
-                </article>
-                <article class="lore-entry">
-                    <h3>POOLROOMS & MEMORY</h3>
-                    <p>Water reflects not light, but time. Each ripple carries fragments of forgotten afternoons, the echo of diving boards that no longer exist, the chlorine smell of summers that never were.</p>
-                </article>
-            </div>
-        </section>
-
-        <section id="about" class="about-section">
-            <div class="section-header">
-                <h2 class="section-title">ARCHIVE</h2>
-                <p class="section-subtitle">INTENT & PROCESS</p>
-            </div>
-            <div class="about-content">
-                <div class="about-text">
-                    <p>LIMINALSPACE.CLICK exists as documentation and initiation. A corridor between the documented and the experienced. Between memory and forgetting.</p>
-                    <p>Version 2.0 — Rebuilt for clarity and precision. Every pixel intentional. Every sound measured.</p>
-                </div>
-                <div class="controls-panel">
-                    <h4>ENVIRONMENTAL CONTROLS</h4>
-                    <div class="control-group">
-                        <label>Blueprint Overlay</label>
-                        <button id="blueprintToggle" class="control-button">TOGGLE [B]</button>
-                    </div>
-                    <div class="control-group">
-                        <label>Glitch Intensity</label>
-                        <input type="range" id="glitchSlider" min="0" max="3" value="1" class="control-slider">
-                    </div>
-                    <div class="control-group">
-                        <label>Ambient Audio</label>
-                        <button id="audioToggle" class="control-button">OFF</button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Hidden Level Section -->
-        <section id="level-run" class="secret-section">
-            <div class="red-overlay"></div>
-            <div class="secret-content">
-                <div class="warning-banner">
-                    <span>⚠ CRITICAL FAIL ⚠</span>
-                    <span>RUN FOR YOUR LIFE</span>
-                    <span>⚠ CRITICAL FAIL ⚠</span>
-                </div>
-                <div class="secret-image-container">
-                    <img src="level_run.png" alt="RUN">
-                </div>
-                <div class="secret-text">
-                    <h1>LEVEL !</h1>
-                    <p>YOU SHOULD NOT BE HERE. THE ENTITIES ARE ALERTED.</p>
-                    <p>DISTANCE: 10KM. SURVIVAL CHANCE: 0.0%</p>
-                    <button id="emergency-exit" class="cta-button danger-btn">EMERGENCY EXIT</button>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <div class="lightbox" id="lightbox">
-        <div class="lightbox-content">
-            <button class="lightbox-close" id="lightboxClose">×</button>
-            <div class="lightbox-image-container">
-                <img id="lightboxImage" src="" alt="">
-                <div class="lightbox-coords" id="lightboxCoords"></div>
-            </div>
-            <div class="lightbox-info">
-                <h3 id="lightboxTitle"></h3>
-                <p id="lightboxDescription"></p>
-                <div class="lightbox-tabs">
-                    <button class="tab-button active" data-tab="notes">NOTES</button>
-                    <button class="tab-button" data-tab="exif">COORDINATES</button>
-                </div>
-                <div class="tab-content active" id="notesTab"></div>
-                <div class="tab-content" id="exifTab"></div>
-            </div>
-            <div class="lightbox-nav">
-                <button id="prevImage">◀</button>
-                <span id="imageCounter"></span>
-                <button id="nextImage">▶</button>
-            </div>
-        </div>
-    </div>
-
-    <script src="script.js"></script>
+    <audio id="sfx-click" src="click.mp3" preload="auto"></audio>
+    <audio id="sfx-hover" src="hover.mp3" preload="auto"></audio>
+    <script type="module" src="js/main.js"></script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
-
