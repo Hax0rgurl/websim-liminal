@@ -1,0 +1,330 @@
+:root {
+    --neon-aqua: #0ff;
+    --warning: #ffcc00;
+    --danger: #ff0033;
+    --dark-bg: #050505;
+    --card-bg: rgba(0, 15, 15, 0.85);
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+    color: var(--neon-aqua);
+    font-family: 'Share Tech Mono', monospace;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Loading Overlay */
+#loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 1s ease;
+}
+
+.loader-text {
+    font-size: 1.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.5; text-shadow: 0 0 5px var(--neon-aqua); }
+    50% { opacity: 1; text-shadow: 0 0 20px var(--neon-aqua), 0 0 10px var(--neon-aqua); }
+    100% { opacity: 0.5; text-shadow: 0 0 5px var(--neon-aqua); }
+}
+
+/* Main Layout */
+.container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+    margin-bottom: 20px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logo-img {
+    width: 40px;
+    height: 40px;
+    filter: drop-shadow(0 0 5px var(--neon-aqua));
+}
+
+.brand-text {
+    font-size: 1.5rem;
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 5px rgba(0, 255, 255, 0.5);
+}
+
+.status-badge {
+    font-size: 0.8rem;
+    border: 1px solid var(--neon-aqua);
+    padding: 5px 10px;
+    background: rgba(0, 255, 255, 0.05);
+    box-shadow: 0 0 10px rgba(0, 255, 255, 0.1);
+}
+
+/* Level Viewer */
+.viewer {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    perspective: 1200px;
+}
+
+.level-card {
+    width: 100%;
+    max-width: 500px;
+    background: var(--card-bg);
+    border: 1px solid var(--neon-aqua);
+    box-shadow: 0 0 30px rgba(0, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    transform-style: preserve-3d;
+    position: relative;
+}
+
+.card-image-container {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    overflow: hidden;
+    border-bottom: 1px solid var(--neon-aqua);
+}
+
+.level-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: sepia(0.2) contrast(1.1) brightness(0.9);
+    transition: transform 0.2s;
+}
+
+.glitch-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 255, 255, 0.1) 3px
+    );
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: overlay;
+}
+
+.card-content {
+    padding: 25px;
+}
+
+.level-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 5px;
+}
+
+.level-title {
+    margin: 0;
+    font-size: 2rem;
+    text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.5);
+    letter-spacing: 2px;
+}
+
+.level-class {
+    font-size: 1rem;
+    font-weight: bold;
+    text-shadow: 0 0 5px currentColor;
+}
+
+.level-desc {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 20px 0;
+    opacity: 0.9;
+    border-left: 3px solid var(--neon-aqua);
+    padding-left: 15px;
+    background: linear-gradient(90deg, rgba(0,255,255,0.05) 0%, transparent 100%);
+}
+
+.data-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    border-top: 1px solid rgba(0, 255, 255, 0.2);
+    padding-top: 15px;
+}
+
+.data-item {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.9rem;
+}
+
+.data-item span {
+    opacity: 0.6;
+    font-size: 0.7rem;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+}
+
+/* Controls */
+.controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid rgba(0, 255, 255, 0.2);
+}
+
+.nav-btn {
+    background: transparent;
+    border: 1px solid var(--neon-aqua);
+    color: var(--neon-aqua);
+    padding: 12px 25px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-btn:hover {
+    background: rgba(0, 255, 255, 0.1);
+    box-shadow: 0 0 15px var(--neon-aqua);
+    text-shadow: 0 0 5px var(--neon-aqua);
+}
+
+.nav-btn:active {
+    background: rgba(0, 255, 255, 0.3);
+}
+
+/* Post Processing Overlay */
+#crt-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        rgba(18, 16, 16, 0) 50%, 
+        rgba(0, 0, 0, 0.25) 50%
+    ), linear-gradient(
+        90deg, 
+        rgba(255, 0, 0, 0.06), 
+        rgba(0, 255, 0, 0.02), 
+        rgba(0, 0, 255, 0.06)
+    );
+    background-size: 100% 3px, 3px 100%;
+    pointer-events: none;
+    z-index: 900;
+}
+
+#scanline {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 10px;
+    background: rgba(0, 255, 255, 0.05);
+    opacity: 0.4;
+    animation: scan 6s linear infinite;
+    pointer-events: none;
+    z-index: 902;
+}
+
+@keyframes scan {
+    0% { top: -10%; }
+    100% { top: 110%; }
+}
+
+#vignette {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, transparent 55%, black 140%);
+    pointer-events: none;
+    z-index: 901;
+}
+
+/* Mobile Adjustments */
+@media (max-width: 768px) {
+    .container {
+        padding: 10px;
+    }
+    
+    .level-card {
+        max-width: 100%;
+        margin: 0 10px;
+    }
+    
+    .card-image-container {
+        height: 200px;
+    }
+    
+    .level-title {
+        font-size: 1.5rem;
+    }
+    
+    .level-desc {
+        font-size: 0.85rem;
+        margin: 15px 0;
+    }
+}

@@ -7,105 +7,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <style>
-        /* CRITICAL CSS */
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            background-color: #000;
-            color: #0ff;
-            font-family: 'Share Tech Mono', monospace;
-            overflow: hidden;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-        #app {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            z-index: 10;
-        }
-        canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 1;
-            pointer-events: none;
-        }
-        /* Loading Overlay */
-        #loader {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #000;
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 1s ease;
-        }
-        .loader-text {
-            font-size: 1.5rem;
-            text-transform: uppercase;
-            letter-spacing: 0.2em;
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0% { opacity: 0.5; text-shadow: 0 0 5px #0ff; }
-            50% { opacity: 1; text-shadow: 0 0 20px #0ff, 0 0 10px #0ff; }
-            100% { opacity: 0.5; text-shadow: 0 0 5px #0ff; }
-        }
-    </style>
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://esm.sh/three@0.160.0",
-                "gsap": "https://esm.sh/gsap@3.12.5"
-            }
-        }
-    </script>
-</head>
-<body>
-    <div id="loader">
-        <div class="loader-text">INITIALIZING THRESHOLD...</div>
-        <div style="margin-top: 20px; font-size: 0.8rem; opacity: 0.7;">LOADING ASSETS // <span id="load-pct">0</span>%</div>
-    </div>
-
-    <!-- Background Experience -->
-    <canvas id="bg-canvas"></canvas>
-
-    <!-- Main UI -->
-    <div id="app">
-        <!-- Structure injected via JS -->
-    </div>
-
-    <!-- Post-Processing Effects -->
-    <div id="crt-overlay"></div>
-    <div id="scanline"></div>
-    <div id="vignette"></div>
-
-    <link rel="stylesheet" href="css/styles.css">
-    <script type="module" src="js/main.js"></script>
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
-</body>
-</html>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>LIMINALSPACE.CLICK // ARCHIVE</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
     <script type="importmap">
         {
@@ -134,5 +35,6 @@
     <div id="vignette"></div>
 
     <script type="module" src="js/main.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
