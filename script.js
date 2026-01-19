@@ -7,6 +7,8 @@ class LiminalSpace {
         this.audioEnabled = false;
         
         this.galleryData = this.generateGalleryData();
+        this.unlockedSecrets = new Set();
+        this.inputBuffer = '';
         
         this.init();
     }
@@ -19,8 +21,10 @@ class LiminalSpace {
         this.setupCursor();
         this.setupLoreInteractions();
         this.setupKeyboardShortcuts();
+        this.setupTerminal();
         this.applyGlitchEffect();
         this.setupTerminalFeed();
+        this.setupSecretTriggers();
         
         // Dynamic title text for glitch
         document.querySelectorAll('.line').forEach(line => {
@@ -435,6 +439,164 @@ class LiminalSpace {
                 document.getElementById('blueprintOverlay').style.transform = `translate(${moveX}px, ${moveY}px)`;
             }
         });
+    }
+
+    setupSecretTriggers() {
+        // Typing "VOID" anywhere triggers a glitch
+        document.addEventListener('keydown', (e) => {
+            this.inputBuffer += e.key.toUpperCase();
+            if (this.inputBuffer.length > 10) this.inputBuffer = this.inputBuffer.substring(1);
+            
+            if (this.inputBuffer.includes('VOID')) {
+                this.inputBuffer = '';
+                this.triggerSecretEffect('void');
+            }
+            if (this.inputBuffer.includes('1991')) {
+                this.revealTerminal();
+            }
+        });
+
+        // Click on the sigil secret
+        const sigil = document.querySelector('.sigil');
+        sigil.addEventListener('click', () => {
+            sigil.style.color = 'var(--danger)';
+            this.terminalLog("SYSTEM_COMPROMISED: UNAUTHORIZED_INPUT_DETECTED");
+        });
+    }
+
+    revealTerminal() {
+        const nav = document.getElementById('navTerminal');
+        if (nav.style.display === 'none') {
+            nav.style.display = 'block';
+            this.terminalLog("PATHWAY_OPENED: TERMINAL_LINK_ESTABLISHED");
+            this.triggerSecretEffect('flash');
+        }
+    }
+
+    triggerSecretEffect(type) {
+        if (type === 'void') {
+            document.body.classList.add('glitch-3');
+            setTimeout(() => this.applyGlitchEffect(), 2000);
+            this.terminalLog("CRITICAL_ERROR: REALITY_FRACTURE_DETECTED");
+        } else if (type === 'flash') {
+            const overlay = document.createElement('div');
+            overlay.className = 'secret-unlock-overlay';
+            overlay.style.display = 'block';
+            document.body.appendChild(overlay);
+            setTimeout(() => {
+                overlay.style.opacity = '0';
+                setTimeout(() => overlay.remove(), 500);
+            }, 50);
+        }
+    }
+
+    setupTerminal() {
+        const input = document.getElementById('terminalInput');
+        const output = document.getElementById('terminalOutput');
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const cmd = input.value.trim().toLowerCase();
+                input.value = '';
+                this.handleCommand(cmd);
+            }
+        });
+    }
+
+    terminalLog(text, type = 'info') {
+        const output = document.getElementById('terminalOutput');
+        const line = document.createElement('div');
+        line.className = `term-line ${type}`;
+        line.textContent = `> ${text}`;
+        output.appendChild(line);
+        output.scrollTop = output.scrollHeight;
+
+        // Also add to the small HUD feed
+        const feed = document.getElementById('terminalFeed');
+        const feedLine = document.createElement('div');
+        feedLine.className = 'feed-line';
+        feedLine.textContent = `> ${text.substring(0, 25)}`;
+        feed.appendChild(feedLine);
+        if (feed.children.length > 5) feed.removeChild(feed.firstChild);
+    }
+
+    handleCommand(cmd) {
+        this.terminalLog(cmd, 'success');
+        
+        switch(cmd) {
+            case 'help':
+                this.terminalLog("AVAILABLE: HELP, STATUS, SCAN, DECRYPT [KEY], CLEAR");
+                break;
+            case 'status':
+                this.terminalLog("SYSTEM: UNSTABLE | CORE: OVERHEATING | LAYERS: 15 DETECTED");
+                break;
+            case 'scan':
+                this.terminalLog("SCANNING FOR HIDDEN FREQUENCIES...");
+                setTimeout(() => {
+                    this.terminalLog("FREQUENCY_MATCH: 440Hz [FOUND_IN_ARCHIVE_FOOTER]", 'success');
+                }, 1500);
+                break;
+            case 'decrypt':
+                this.terminalLog("ERROR: MISSING_PARAMETER [KEY]");
+                break;
+            case 'decrypt room 237':
+                this.terminalLog("DECRYPTING...", 'info');
+                setTimeout(() => {
+                    this.terminalLog("DECRYPTION_SUCCESS: 'THERE_IS_NO_EXIT'", 'success');
+                }, 2000);
+                break;
+            case 'clear':
+                document.getElementById('terminalOutput').innerHTML = '';
+                break;
+            case '1991':
+                this.terminalLog("YEAR_VALIDATED. ACCESS_GRANTED_TO_SECTOR_00.", 'success');
+                this.unlockedSecrets.add('sector_00');
+                this.addSecretLevel();
+                break;
+            default:
+                this.terminalLog(`UNKNOWN_COMMAND: ${cmd}`, 'error');
+        }
+    }
+
+    addSecretLevel() {
+        if (this.galleryData.find(l => l.id === 'level-secret')) return;
+
+        const secretLevel = {
+            id: 'level-secret',
+            title: 'SECTOR 00',
+            description: 'The root of the architecture. A fracture where code becomes physical.',
+            coords: '00.0000°N, 00.0000°E',
+            notes: 'Do not stay here long. The refresh rate is failing.',
+            exif: 'Captured: NULL | Depth: ROOT | Temperature: 0°K',
+            image: 'level_secret.png'
+        };
+
+        this.galleryData.push(secretLevel);
+        const galleryGrid = document.getElementById('galleryGrid');
+        galleryGrid.innerHTML = '';
+        this.setupGallery(); // Re-render gallery
+        
+        // Play sound
+        this.playSecretSound();
+    }
+
+    async playSecretSound() {
+        if (!this.audioContext) {
+            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (this.audioContext.state === 'suspended') this.audioContext.resume();
+
+        try {
+            const response = await fetch('static_noise.mp3');
+            const arrayBuffer = await response.arrayBuffer();
+            const buffer = await this.audioContext.decodeAudioData(arrayBuffer);
+            const source = this.audioContext.createBufferSource();
+            source.buffer = buffer;
+            source.connect(this.audioContext.destination);
+            source.start();
+        } catch (e) {
+            console.error("Audio failed", e);
+        }
     }
 
     setupTerminalFeed() {

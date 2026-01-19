@@ -37,6 +37,7 @@
                 <a href="#gallery" class="nav-link">GALLERY</a>
                 <a href="#lore" class="nav-link">LORE</a>
                 <a href="#about" class="nav-link">ARCHIVE</a>
+                <a href="#terminal" class="nav-link secret-link" id="navTerminal" style="display: none;">TERMINAL</a>
             </div>
         </div>
     </nav>
@@ -88,6 +89,24 @@
                     <p>Water reflects not light, but time. Each ripple carries fragments of forgotten afternoons, the echo of diving boards that no longer exist, the chlorine smell of summers that never were.</p>
                 </article>
             </div>
+        </section>
+
+        <section id="terminal" class="terminal-section">
+            <div class="section-header">
+                <h2 class="section-title">COMMAND_VOICE</h2>
+                <p class="section-subtitle">DIRECT INTERFACE | [ROOT_ACCESS_REQUIRED]</p>
+            </div>
+            <div class="terminal-container">
+                <div class="terminal-output" id="terminalOutput">
+                    <div class="term-line">LIMINAL OS v2.4.0 - KERNEL_STABLE</div>
+                    <div class="term-line">TYPE 'HELP' FOR AVAILABLE COMMANDS.</div>
+                </div>
+                <div class="terminal-input-wrapper">
+                    <span class="prompt">></span>
+                    <input type="text" id="terminalInput" spellcheck="false" autocomplete="off">
+                </div>
+            </div>
+            <div class="riddle-hint" id="riddleHint">"The first door opened in which year?"</div>
         </section>
 
         <section id="about" class="about-section">
