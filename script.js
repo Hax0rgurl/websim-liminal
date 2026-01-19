@@ -19,9 +19,13 @@ class LiminalSpace {
         this.setupCursor();
         this.setupKeyboardShortcuts();
         this.applyGlitchEffect();
-        this.setupMotion();
-        this.setupReveal();
+        this.setupTerminalFeed();
         
+        // Dynamic title text for glitch
+        document.querySelectorAll('.line').forEach(line => {
+            line.setAttribute('data-text', line.textContent);
+        });
+
         // Check for time-based ARG events
         this.checkTimeEvents();
         setInterval(() => this.checkTimeEvents(), 60000); // Check every minute
@@ -174,15 +178,6 @@ class LiminalSpace {
         enterButton.addEventListener('click', () => {
             this.switchSection('gallery');
         });
-        // Magnetic CTA
-        const magnetic = enterButton;
-        magnetic.addEventListener('mousemove', (e) => {
-            const r = magnetic.getBoundingClientRect();
-            const x = ((e.clientX - r.left) / r.width - 0.5) * 10;
-            const y = ((e.clientY - r.top) / r.height - 0.5) * 10;
-            magnetic.style.transform = `translate(${x}px, ${y}px)`;
-        });
-        magnetic.addEventListener('mouseleave', () => { magnetic.style.transform = ''; });
     }
 
     switchSection(sectionId) {
@@ -226,7 +221,6 @@ class LiminalSpace {
             });
             
             galleryGrid.appendChild(galleryItem);
-            galleryItem.classList.add('will-reveal'); // mark for reveal
         });
     }
 
@@ -352,30 +346,72 @@ class LiminalSpace {
         this.audioEnabled = !this.audioEnabled;
         const button = document.getElementById('audioToggle');
         button.textContent = this.audioEnabled ? 'ON' : 'OFF';
+        
+        if (this.audioEnabled) {
+            this.playAmbient();
+        } else if (this.audioContext) {
+            this.audioContext.suspend();
+        }
+    }
+
+    async playAmbient() {
+        if (!this.audioContext) {
+            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const response = await fetch('asset_name.mp3');
+            const arrayBuffer = await response.arrayBuffer();
+            this.audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer);
+        }
+        
+        if (this.audioContext.state === 'suspended') {
+            this.audioContext.resume();
+        }
+
+        const source = this.audioContext.createBufferSource();
+        source.buffer = this.audioBuffer;
+        source.loop = true;
+        
+        const gainNode = this.audioContext.createGain();
+        gainNode.gain.value = 0.3;
+        
+        source.connect(gainNode);
+        gainNode.connect(this.audioContext.destination);
+        source.start();
     }
 
     setupCursor() {
-        let mouseX = 0;
-        let mouseY = 0;
-        
         document.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
+            document.documentElement.style.setProperty('--cursor-x', e.clientX + 'px');
+            document.documentElement.style.setProperty('--cursor-y', e.clientY + 'px');
             
-            // Update cursor position
-            document.documentElement.style.setProperty('--cursor-x', mouseX + 'px');
-            document.documentElement.style.setProperty('--cursor-y', mouseY + 'px');
-        });
-
-        // Add CSS custom properties for cursor
-        const style = document.createElement('style');
-        style.textContent = `
-            body::before {
-                left: var(--cursor-x, 0px);
-                top: var(--cursor-y, 0px);
+            // Subtle parallax for blueprint
+            if (this.blueprintActive) {
+                const moveX = (e.clientX - window.innerWidth / 2) / 50;
+                const moveY = (e.clientY - window.innerHeight / 2) / 50;
+                document.getElementById('blueprintOverlay').style.transform = `translate(${moveX}px, ${moveY}px)`;
             }
-        `;
-        document.head.appendChild(style);
+        });
+    }
+
+    setupTerminalFeed() {
+        const feed = document.getElementById('terminalFeed');
+        const logs = [
+            "SCANNING_SECTOR_07...",
+            "RECURSION_LEVEL: CRITICAL",
+            "NON_EUCLIDEAN_DETECTED",
+            "THRESHOLD_UNSTABLE",
+            "COORDINATES_MISMATCH",
+            "ECHO_DETECTED_IN_HALL_04"
+        ];
+
+        setInterval(() => {
+            if (Math.random() > 0.7) {
+                const line = document.createElement('div');
+                line.className = 'feed-line';
+                line.textContent = `> ${logs[Math.floor(Math.random() * logs.length)]}`;
+                feed.appendChild(line);
+                if (feed.children.length > 5) feed.removeChild(feed.firstChild);
+            }
+        }, 3000);
     }
 
     setupKeyboardShortcuts() {
@@ -460,28 +496,6 @@ class LiminalSpace {
             }
         `;
         document.head.appendChild(style);
-    }
-
-    setupMotion() {
-        const hero = document.querySelector('.hero-section');
-        const layers = hero.querySelectorAll('[data-depth]');
-        hero.addEventListener('mousemove', (e) => {
-            const r = hero.getBoundingClientRect();
-            const mx = (e.clientX - r.left) / r.width - 0.5;
-            const my = (e.clientY - r.top) / r.height - 0.5;
-            layers.forEach(el => {
-                const d = parseFloat(el.dataset.depth || '0');
-                el.style.transform = `translate3d(${mx * d * -30}px, ${my * d * -30}px, 0)`;
-            });
-        });
-        hero.addEventListener('mouseleave', () => layers.forEach(el => { el.style.transform = ''; }));
-    }
-
-    setupReveal() {
-        const io = new IntersectionObserver((entries) => {
-            entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in-view'); io.unobserve(en.target); } });
-        }, { threshold: 0.15 });
-        document.querySelectorAll('.gallery-item, .lore-entry, .about-text, .controls-panel').forEach(el => io.observe(el));
     }
 }
 

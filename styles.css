@@ -1,15 +1,16 @@
 :root {
-    --ground: #000000;
+    --ground: #020406;
     --neon-aqua: #00FFFF;
     --soft-aqua: #6FFFE9;
-    --glass-tint: #101820;
-    --copy: #B3B3B3;
+    --glass-tint: rgba(16, 24, 32, 0.8);
+    --copy: #a0b3b3;
     --highlights: #FFFFFF;
     --danger: #FF2A6D;
+    --cad-blue: rgba(0, 255, 255, 0.15);
     
-    --blur-strength: 12px;
-    --glass-opacity: 0.6;
-    --transition-speed: 0.8s;
+    --blur-strength: 20px;
+    --transition-speed: 0.6s;
+    --glitch-color: rgba(255, 0, 255, 0.3);
 }
 
 * {
@@ -24,23 +25,50 @@ body {
     font-family: 'Raleway', sans-serif;
     font-weight: 400;
     overflow-x: hidden;
+    height: 100vh;
+}
+
+/* Enhanced Overlays */
+.noise-overlay {
+    position: fixed;
+    inset: 0;
+    background-image: url('asset_name.png');
+    opacity: 0.04;
+    pointer-events: none;
+    z-index: 2000;
+}
+
+.crt-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.4) 100%);
+    pointer-events: none;
+    z-index: 1001;
+    box-shadow: inset 0 0 100px rgba(0,0,0,0.5);
 }
 
 /* Update custom cursor to not interfere with clicking */
 body::before {
     content: '';
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 20px;
-    height: 20px;
-    background: radial-gradient(circle, var(--neon-aqua) 0%, transparent 70%);
+    top: var(--cursor-y, 0);
+    left: var(--cursor-x, 0);
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--neon-aqua);
     border-radius: 50%;
     pointer-events: none;
     z-index: 9999;
-    opacity: 0.3;
+    opacity: 0.5;
     transform: translate(-50%, -50%);
-    transition: opacity 0.2s ease;
+    transition: width 0.3s, height 0.3s, opacity 0.3s;
+}
+
+body:active::before {
+    width: 15px;
+    height: 15px;
+    background: var(--neon-aqua);
+    opacity: 0.8;
 }
 
 /* Add proper cursor styles for interactive elements */
@@ -79,22 +107,53 @@ body::before {
 /* Blueprint overlay */
 .blueprint-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    inset: 0;
     background-image: 
-        linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
-    background-size: 50px 50px;
+        linear-gradient(var(--cad-blue) 1px, transparent 1px),
+        linear-gradient(90deg, var(--cad-blue) 1px, transparent 1px);
+    background-size: 40px 40px;
     pointer-events: none;
-    z-index: 999;
+    z-index: 998;
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transform: scale(1.1);
+    transition: opacity 0.5s ease, transform 1s ease;
 }
 
 .blueprint-overlay.active {
     opacity: 1;
+    transform: scale(1);
+}
+
+.blueprint-labels {
+    position: absolute;
+    inset: 0;
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    color: var(--neon-aqua);
+    opacity: 0.4;
+    padding: 20px;
+}
+
+.blueprint-labels span {
+    position: absolute;
+}
+
+.terminal-feed {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 1002;
+    font-family: 'Orbitron', monospace;
+    font-size: 10px;
+    color: var(--neon-aqua);
+    text-transform: uppercase;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+.feed-line {
+    margin-bottom: 4px;
+    animation: typing 0.1s steps(20);
 }
 
 /* Navigation */
@@ -161,7 +220,6 @@ body::before {
     border: 1px solid transparent;
     transition: all var(--transition-speed) ease;
     position: relative;
-    background: linear-gradient(var(--neon-aqua), var(--neon-aqua)) bottom left/0 1px no-repeat;
 }
 
 .nav-link:hover,
@@ -169,7 +227,6 @@ body::before {
     color: var(--neon-aqua);
     border-color: rgba(0, 255, 255, 0.5);
     box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
-    background-size: 100% 1px;
 }
 
 /* Hero section */
@@ -179,17 +236,23 @@ body::before {
     align-items: center;
     justify-content: center;
     position: relative;
-    padding-top: 80px;
+    perspective: 1000px;
 }
 
 .hero-content {
     max-width: 1400px;
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1.2fr 0.8fr;
     gap: 4rem;
     align-items: center;
-    padding: 0 2rem;
+    padding: 0 4rem;
+    transform: rotateY(-5deg);
+    transition: transform 0.5s ease;
+}
+
+.hero-content:hover {
+    transform: rotateY(0deg);
 }
 
 .hero-video-container {
@@ -218,21 +281,19 @@ body::before {
 }
 
 .video-placeholder::after {
-    content: 'HERO FILM PLACEHOLDER\ASLOW DOLLY THROUGH PALE CORRIDORS';
+    content: 'SURVEILLANCE_FEED_01\ASTATUS: NOMINAL';
     position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    color: var(--soft-aqua);
+    top: 20px;
+    left: 20px;
+    color: var(--neon-aqua);
     font-family: 'Orbitron', monospace;
-    font-size: 0.8rem;
-    text-align: center;
+    font-size: 10px;
     letter-spacing: 0.1em;
-    opacity: 0;
-    transition: opacity 0.3s ease;
+    opacity: 0.8;
     pointer-events: none;
     white-space: pre-line;
     line-height: 1.4;
+    text-shadow: 0 0 5px var(--neon-aqua);
 }
 
 .video-placeholder:hover::after {
@@ -271,17 +332,30 @@ body::before {
 
 .hero-title {
     font-family: 'Orbitron', monospace;
-    font-weight: 300;
-    font-size: 4rem;
-    letter-spacing: 0.2em;
+    font-weight: 700;
+    font-size: 5rem;
+    letter-spacing: -0.05em;
     color: var(--highlights);
-    line-height: 0.9;
-    text-shadow: 1px 0 0 rgba(255,0,0,0.25), -1px 0 0 rgba(0,150,255,0.25);
+    line-height: 0.85;
+    text-transform: uppercase;
 }
 
 .hero-title .line {
     display: block;
     position: relative;
+    overflow: hidden;
+}
+
+.hero-title .line::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 2px;
+    top: 0;
+    color: var(--danger);
+    z-index: -1;
+    opacity: 0.5;
+    clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+    animation: text-glitch 4s infinite;
 }
 
 .hero-title .line:first-child {
@@ -389,9 +463,6 @@ section.active {
     transition: all var(--transition-speed) ease;
     cursor: pointer;
     position: relative;
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity .6s ease, transform .6s ease;
 }
 
 .gallery-item:hover {
@@ -413,10 +484,7 @@ section.active {
     color: var(--soft-aqua);
     font-size: 2rem;
     letter-spacing: 0.1em;
-    transition: transform 0.6s cubic-bezier(.2,.8,.2,1);
 }
-
-.gallery-item:hover .gallery-item-image { transform: scale(1.05); }
 
 .gallery-item-info {
     padding: 1.5rem;
@@ -473,9 +541,6 @@ section.active {
     border-radius: 4px;
     padding: 2rem;
     transition: all var(--transition-speed) ease;
-    opacity: 0;
-    transform: translateY(12px);
-    transition: opacity .6s ease, transform .6s ease;
 }
 
 .lore-entry:hover {
@@ -586,15 +651,10 @@ section.active {
     align-items: center;
     justify-content: center;
     padding: 2rem;
-    transform: translateY(10px) scale(.98);
-    opacity: 0;
-    transition: transform .5s ease, opacity .5s ease;
 }
 
 .lightbox.active {
     display: flex;
-    transform: translateY(0) scale(1);
-    opacity: 1;
 }
 
 .lightbox-content {
@@ -787,15 +847,22 @@ section.active {
     99% { transform: translateX(1px) skew(0.2deg); }
 }
 
-body::after {
-    content: '';
-    position: fixed; inset: 0;
-    pointer-events: none;
-    background: radial-gradient(60% 80% at 50% 50%, transparent 0%, transparent 55%, rgba(0,0,0,0.35) 100%);
-    z-index: 800;
+@keyframes text-glitch {
+    0%, 100% { transform: translate(0); }
+    20% { transform: translate(-2px, 2px); }
+    40% { transform: translate(-2px, -2px); }
+    60% { transform: translate(2px, 2px); }
+    80% { transform: translate(2px, -2px); }
 }
 
-.gallery-item, .lore-entry { opacity: 0; transform: translateY(12px); transition: opacity .6s ease, transform .6s ease; }
-.in-view { opacity: 1 !important; transform: translateY(0) !important; }
+section {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1s ease, transform 1s ease;
+}
 
-.magnetic { will-change: transform; transition: transform .2s ease; }
+section.active {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+}

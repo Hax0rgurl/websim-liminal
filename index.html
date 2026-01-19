@@ -10,9 +10,22 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <div class="crt-overlay"></div>
+    <div class="noise-overlay"></div>
     <div class="scanlines"></div>
-    <div class="blueprint-overlay" id="blueprintOverlay"></div>
+    <div class="blueprint-overlay" id="blueprintOverlay">
+        <div class="blueprint-labels">
+            <span style="top:10%; left:5%">SECTOR_00</span>
+            <span style="top:40%; right:5%">VOID_DATA_LINK</span>
+            <span style="bottom:10%; left:50%">RECURSIVE_ARCHITECTURE_04</span>
+        </div>
+    </div>
     
+    <div class="terminal-feed" id="terminalFeed">
+        <div class="feed-line">> SYSTEM INITIALIZED</div>
+        <div class="feed-line">> MONITORING THRESHOLDS...</div>
+    </div>
+
     <nav class="main-nav">
         <div class="nav-content">
             <div class="logo">
@@ -31,18 +44,18 @@
     <main>
         <section id="home" class="hero-section active">
             <div class="hero-content">
-                <div class="hero-video-container" data-depth="0.12">
+                <div class="hero-video-container">
                     <div class="video-placeholder">
                         <div class="corridor-animation"></div>
                     </div>
                 </div>
                 <div class="hero-text">
-                    <h1 class="hero-title" data-depth="0.35">
+                    <h1 class="hero-title">
                         <span class="line">BETWEEN</span>
                         <span class="line">SPACES</span>
                     </h1>
-                    <p class="hero-subtitle" data-depth="0.45">A LIVING ARCHIVE OF DIGITAL LIMINALITY</p>
-                    <button class="cta-button magnetic" id="enterButton" data-depth="0.55">
+                    <p class="hero-subtitle">A LIVING ARCHIVE OF DIGITAL LIMINALITY</p>
+                    <button class="cta-button" id="enterButton">
                         <span>ENTER THE CORRIDOR</span>
                         <div class="button-glow"></div>
                     </button>
@@ -135,3 +148,4 @@
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
 </body>
 </html>
+
