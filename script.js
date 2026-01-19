@@ -7,6 +7,8 @@ class LiminalSpace {
         this.audioEnabled = false;
         
         this.galleryData = this.generateGalleryData();
+        this.unlockedLevels = new Set(['level-0', 'level-1', 'level-2', 'level-3', 'level-4', 'level-5', 'level-6', 'level-7', 'level-8', 'level-9', 'level-10', 'level-11', 'level-37', 'level-188']);
+        this.breachMode = false;
         
         this.init();
     }
@@ -19,10 +21,9 @@ class LiminalSpace {
         this.setupCursor();
         this.setupLoreInteractions();
         this.setupKeyboardShortcuts();
-        this.setupSecretInteractions();
-        this.setupTerminalCommands();
         this.applyGlitchEffect();
         this.setupTerminalFeed();
+        this.setupConsole();
         
         // Dynamic title text for glitch
         document.querySelectorAll('.line').forEach(line => {
@@ -163,13 +164,14 @@ class LiminalSpace {
                 image: 'level_188.png'
             },
             {
-                id: 'level-9223372036854775807',
+                id: 'level-inf',
                 title: 'LEVEL ∞',
                 description: 'The place between places. Where documentation ends and experience begins.',
                 coords: '∞.∞∞∞∞°∞, ∞.∞∞∞∞°∞',
                 notes: 'Error: Memory overflow. Cannot compute. Do not seek. Do not find.',
                 exif: 'Captured: ERROR | Depth: NULL | Temperature: undefined',
-                image: 'level_inf.png'
+                image: 'level_inf.png',
+                secret: true
             }
         ];
         
@@ -193,13 +195,6 @@ class LiminalSpace {
         enterButton.addEventListener('click', () => {
             this.switchSection('gallery');
         });
-
-        // Secret Nav link toggle
-        const secretLink = document.getElementById('secretLink');
-        secretLink.addEventListener('click', (e) => {
-            e.preventDefault();
-            this.switchSection('terminal');
-        });
     }
 
     switchSection(sectionId) {
@@ -207,29 +202,24 @@ class LiminalSpace {
         document.querySelectorAll('.nav-link').forEach(link => {
             link.classList.remove('active');
         });
-        const targetNav = document.querySelector(`[href="#${sectionId}"]`);
-        if (targetNav) targetNav.classList.add('active');
+        document.querySelector(`[href="#${sectionId}"]`).classList.add('active');
 
         // Update section visibility
         document.querySelectorAll('section').forEach(section => {
             section.classList.remove('active');
         });
-        
-        const targetSection = document.getElementById(sectionId);
-        if (targetSection) {
-            targetSection.classList.add('active');
-            if (sectionId === 'terminal') {
-                setTimeout(() => document.getElementById('terminalInput').focus(), 100);
-            }
-        }
+        document.getElementById(sectionId).classList.add('active');
 
         this.currentSection = sectionId;
     }
 
     setupGallery() {
         const galleryGrid = document.getElementById('galleryGrid');
+        galleryGrid.innerHTML = '';
         
         this.galleryData.forEach((item, index) => {
+            if (item.secret && !this.unlockedLevels.has(item.id)) return;
+
             const galleryItem = document.createElement('div');
             galleryItem.className = 'gallery-item';
             galleryItem.dataset.index = index;
@@ -339,15 +329,28 @@ class LiminalSpace {
 
         blueprintToggle.addEventListener('click', () => {
             this.toggleBlueprint();
+            this.playSound('click.mp3');
         });
 
         glitchSlider.addEventListener('input', (e) => {
             this.glitchLevel = parseInt(e.target.value);
             this.applyGlitchEffect();
+            if (this.glitchLevel > 2) this.playSound('asset_name.mp3');
         });
 
         audioToggle.addEventListener('click', () => {
             this.toggleAudio();
+        });
+
+        // Logo click secret
+        let logoClicks = 0;
+        document.querySelector('.logo').addEventListener('click', () => {
+            logoClicks++;
+            this.playSound('click.mp3');
+            if (logoClicks >= 5) {
+                this.triggerBreach();
+                logoClicks = 0;
+            }
         });
     }
 
@@ -440,6 +443,108 @@ class LiminalSpace {
         });
     }
 
+    setupConsole() {
+        const input = document.getElementById('commandInput');
+        const output = document.querySelector('.terminal-output');
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const cmd = input.value.trim().toUpperCase();
+                this.processCommand(cmd, output);
+                input.value = '';
+            }
+        });
+    }
+
+    processCommand(cmd, output) {
+        let response = `\n> ${cmd}\n`;
+        this.playSound('click.mp3');
+
+        switch(cmd) {
+            case 'HELP':
+                response += "AVAILABLE_COMMANDS: \n- SCAN\n- ACCESS [ID]\n- STATUS\n- CLEAR\n- BYE";
+                break;
+            case 'SCAN':
+                response += "SCANNING_THRESHOLD...\nDETECTION: 15_LEVELS_MAPPED\nANOMALY_DETECTED: [LEVEL_INF]";
+                break;
+            case 'WALL':
+                if (!this.unlockedLevels.has('level-inf')) {
+                    response += "ACCESS_GRANTED. LEVEL_INF_UNLOCKED.";
+                    this.unlockedLevels.add('level-inf');
+                    this.setupGallery();
+                    this.playSound('access_granted.mp3');
+                    this.triggerBreach();
+                } else {
+                    response += "SYSTEM_STABLE. NO_CHANGES_REQUIRED.";
+                }
+                break;
+            case '237':
+                response += "ROOM_237_LOG: 'The hallway never ends. The carpet is damp. They are behind the glass.'";
+                break;
+            case '26':
+                response += "DATA_STRING: 'Still water. Soft light. 26 degrees. Eternal peace found.'";
+                break;
+            case 'STATUS':
+                response += `SYSTEM_INTEGRITY: ${this.breachMode ? 'FAILED' : 'NOMINAL'}\nENTRIES_ACCESSED: ${this.unlockedLevels.size}/15`;
+                break;
+            case 'CLEAR':
+                output.textContent = 'READY FOR INPUT...';
+                return;
+            case 'VOID':
+                this.triggerBreach();
+                response += "BREACH_INITIATED.";
+                break;
+            default:
+                response += "ERROR: UNKNOWN_COMMAND. TYPE 'HELP' FOR ASSISTANCE.";
+                this.playSound('error.mp3');
+        }
+
+        output.textContent += response;
+        output.scrollTop = output.scrollHeight;
+    }
+
+    triggerBreach() {
+        this.breachMode = !this.breachMode;
+        document.body.classList.toggle('breach-active', this.breachMode);
+        document.getElementById('secretNavLink').style.display = this.breachMode ? 'block' : 'none';
+        
+        this.playSound('asset_name.mp3');
+        this.glitchLevel = this.breachMode ? 3 : 1;
+        document.getElementById('glitchSlider').value = this.glitchLevel;
+        this.applyGlitchEffect();
+
+        const feed = document.getElementById('terminalFeed');
+        const line = document.createElement('div');
+        line.className = 'feed-line';
+        line.style.color = 'var(--danger)';
+        line.textContent = `> ${this.breachMode ? 'CRITICAL_BREACH_DETECTED' : 'SYSTEM_RECOVERED'}`;
+        feed.appendChild(line);
+    }
+
+    async playSound(path) {
+        if (!this.audioEnabled) return;
+        
+        try {
+            if (!this.audioContext) {
+                this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (this.audioContext.state === 'suspended') {
+                await this.audioContext.resume();
+            }
+
+            const response = await fetch(path);
+            const arrayBuffer = await response.arrayBuffer();
+            const buffer = await this.audioContext.decodeAudioData(arrayBuffer);
+            
+            const source = this.audioContext.createBufferSource();
+            source.buffer = buffer;
+            source.connect(this.audioContext.destination);
+            source.start();
+        } catch (e) {
+            console.error("Audio error:", e);
+        }
+    }
+
     setupCursor() {
         document.addEventListener('mousemove', (e) => {
             document.documentElement.style.setProperty('--cursor-x', e.clientX + 'px');
@@ -487,21 +592,10 @@ class LiminalSpace {
             // Survey mode (Shift + B)
             if (e.key.toLowerCase() === 'b' && e.shiftKey) {
                 e.preventDefault();
+                // Intensified blueprint mode
                 this.blueprintActive = true;
                 document.getElementById('blueprintOverlay').style.opacity = '1';
                 document.getElementById('blueprintOverlay').style.filter = 'brightness(1.5)';
-            }
-
-            // Noclip (V key)
-            if (e.key.toLowerCase() === 'v') {
-                e.preventDefault();
-                this.triggerNoclip();
-            }
-
-            // Quick Terminal (T key)
-            if (e.key.toLowerCase() === 't') {
-                e.preventDefault();
-                this.switchSection('terminal');
             }
             
             // Gallery navigation
@@ -517,131 +611,11 @@ class LiminalSpace {
         });
 
         document.addEventListener('keyup', (e) => {
+            // Reset survey mode
             if (e.key.toLowerCase() === 'b' && e.shiftKey) {
                 document.getElementById('blueprintOverlay').style.filter = 'none';
             }
         });
-    }
-
-    triggerNoclip() {
-        document.body.style.transition = 'filter 0.1s';
-        document.body.style.filter = 'invert(1) contrast(2)';
-        
-        const noclipSound = this.audioEnabled && this.audioContext;
-        if (noclipSound) {
-            const osc = this.audioContext.createOscillator();
-            const gain = this.audioContext.createGain();
-            osc.frequency.setValueAtTime(50, this.audioContext.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(10, this.audioContext.currentTime + 0.5);
-            gain.gain.setValueAtTime(0.2, this.audioContext.currentTime);
-            gain.gain.linearRampToValueAtTime(0, this.audioContext.currentTime + 0.5);
-            osc.connect(gain);
-            gain.connect(this.audioContext.destination);
-            osc.start();
-            osc.stop(this.audioContext.currentTime + 0.5);
-        }
-
-        setTimeout(() => {
-            document.body.style.filter = '';
-            this.switchSection('void');
-        }, 500);
-    }
-
-    setupSecretInteractions() {
-        // Logo sigil clicks
-        let sigilClicks = 0;
-        document.querySelector('.sigil').addEventListener('click', () => {
-            sigilClicks++;
-            if (sigilClicks >= 7) {
-                this.glitchLevel = 3;
-                this.applyGlitchEffect();
-                document.getElementById('secretLink').classList.add('visible');
-                this.terminalPrint("UNLOCKED: CORE_DIRECTORIES_ACCESSIBLE");
-            }
-        });
-
-        // Hidden trigger in Archive
-        document.querySelector('.hidden-trigger').addEventListener('mouseover', () => {
-            document.getElementById('secretLink').classList.add('visible');
-        });
-
-        // Riddle Input
-        const riddleInput = document.getElementById('riddleInput');
-        riddleInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                if (riddleInput.value.toLowerCase() === 'system failure') {
-                    this.terminalPrint("CREDENTIALS_ACCEPTED: WELCOME_TO_THE_VOID");
-                    this.switchSection('terminal');
-                } else {
-                    riddleInput.value = "";
-                    riddleInput.placeholder = "INCORRECT_ECHO";
-                }
-            }
-        });
-    }
-
-    setupTerminalCommands() {
-        const input = document.getElementById('terminalInput');
-        const output = document.getElementById('terminalOutput');
-
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                const cmd = input.value.toLowerCase().trim();
-                input.value = '';
-                this.processCommand(cmd);
-            }
-        });
-    }
-
-    processCommand(cmd) {
-        const output = document.getElementById('terminalOutput');
-        const line = document.createElement('div');
-        line.textContent = `> ${cmd}`;
-        output.appendChild(line);
-
-        const response = document.createElement('div');
-        response.style.color = 'var(--soft-aqua)';
-
-        switch(cmd) {
-            case 'help':
-                response.innerHTML = 'AVAILABLE_COMMANDS: [SCAN] [UNLOCK] [NOCLIP] [WHOAMI] [CLEAR]';
-                break;
-            case 'scan':
-                response.textContent = 'SCANNING... DETECTING 15 KNOWN LEVELS. 1 ANOMALY DETECTED AT LEVEL_4.';
-                break;
-            case 'unlock':
-                response.textContent = 'ENTER ACCESS CODE: (HINT: LOOK AT THE OFFICE MONITORS)';
-                break;
-            case 'noclip':
-                response.textContent = 'INITIALIZING NOCLIP_PROTOCOL...';
-                this.triggerNoclip();
-                break;
-            case 'whoami':
-                response.textContent = 'USER: VISITOR_#7721 | STATUS: UNSTABLE';
-                break;
-            case 'clear':
-                output.innerHTML = '';
-                return;
-            case 'system failure':
-                response.textContent = 'ADMIN_PRIVILEGES_GRANTED. ACCESSING_RECURSIVE_DATA...';
-                this.glitchLevel = 3;
-                this.applyGlitchEffect();
-                break;
-            default:
-                response.textContent = `UNKNOWN_COMMAND: ${cmd}`;
-        }
-        
-        output.appendChild(response);
-        document.getElementById('terminalBody').scrollTop = output.scrollHeight;
-    }
-
-    terminalPrint(msg) {
-        const feed = document.getElementById('terminalFeed');
-        const line = document.createElement('div');
-        line.className = 'feed-line';
-        line.textContent = `> ${msg}`;
-        feed.appendChild(line);
-        if (feed.children.length > 5) feed.removeChild(feed.firstChild);
     }
 
     checkTimeEvents() {
