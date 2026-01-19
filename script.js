@@ -40,7 +40,7 @@ class LiminalSpace {
                 coords: '34.0522°N, 118.2437°W',
                 notes: 'First documented threshold. Entry point for most wanderers. Approximately 600 million square miles of office space.',
                 exif: 'Captured: 1991-03-15 | Depth: Unknown | Temperature: 22°C',
-                image: { webp: 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1400&q=80', jpg: 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=1400&q=60' }
+                image: 'level_0.png'
             },
             {
                 id: 'level-1',
@@ -49,7 +49,7 @@ class LiminalSpace {
                 coords: '40.7128°N, 74.0060°W',
                 notes: 'Industrial limbo. No windows. Time moves differently here.',
                 exif: 'Captured: 1994-07-22 | Depth: Sub-basement | Temperature: 18°C',
-                image: { webp: 'https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1400&q=80', jpg: 'https://images.unsplash.com/photo-1496307042754-b4aa456c4a2d?auto=format&fit=crop&w=1400&q=60' }
+                image: 'level_1.png'
             },
             {
                 id: 'level-2',
@@ -58,7 +58,7 @@ class LiminalSpace {
                 coords: '51.5074°N, 0.1278°W',
                 notes: 'The sound of water dripping echoes endlessly. Maintenance logs found dating back to 1962.',
                 exif: 'Captured: 1998-11-03 | Depth: -50m | Temperature: 15°C',
-                image: { webp: 'https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?auto=format&fit=crop&w=1400&q=80', jpg: 'https://images.unsplash.com/photo-1482192596544-9eb780fc7f66?auto=format&fit=crop&w=1400&q=60' }
+                image: 'level_2.png'
             },
             {
                 id: 'level-3',
@@ -66,7 +66,8 @@ class LiminalSpace {
                 description: 'Electrical stations with buzzing transformers and warning signs in multiple languages.',
                 coords: '35.6762°N, 139.6503°E',
                 notes: 'High electromagnetic interference. Compasses spin wildly. Digital devices malfunction.',
-                exif: 'Captured: 2001-05-17 | Depth: -75m | Temperature: 28°C'
+                exif: 'Captured: 2001-05-17 | Depth: -75m | Temperature: 28°C',
+                image: 'level_3.png'
             },
             {
                 id: 'level-4',
@@ -74,7 +75,8 @@ class LiminalSpace {
                 description: 'Office space but wrong. Desks face walls. Phones ring but no one answers.',
                 coords: '48.8566°N, 2.3522°E',
                 notes: 'Corporate purgatory. Coffee cups still warm. Computer screens show ERROR 404.',
-                exif: 'Captured: 2003-09-12 | Depth: Floor 73 | Temperature: 21°C'
+                exif: 'Captured: 2003-09-12 | Depth: Floor 73 | Temperature: 21°C',
+                image: 'level_4.png'
             },
             {
                 id: 'level-5',
@@ -82,7 +84,8 @@ class LiminalSpace {
                 description: 'A hotel that goes on forever. The check-in desk is always unmanned.',
                 coords: '37.7749°N, 122.4194°W',
                 notes: 'Room 237 is always occupied. The elevator only goes down.',
-                exif: 'Captured: 2005-12-24 | Depth: Unknown | Temperature: 19°C'
+                exif: 'Captured: 2005-12-24 | Depth: Unknown | Temperature: 19°C',
+                image: 'level_5.png'
             },
             {
                 id: 'level-6',
@@ -90,7 +93,8 @@ class LiminalSpace {
                 description: 'Suburban void. Houses with no doors, windows that show only darkness.',
                 coords: '41.8781°N, 87.6298°W',
                 notes: 'Every mailbox has the same name. Street signs change when not observed.',
-                exif: 'Captured: 2007-06-30 | Depth: Surface | Temperature: 16°C'
+                exif: 'Captured: 2007-06-30 | Depth: Surface | Temperature: 16°C',
+                image: 'level_6.png'
             },
             {
                 id: 'level-7',
@@ -98,7 +102,8 @@ class LiminalSpace {
                 description: 'Thalassophobic ocean. The water is perfectly still and impossibly deep.',
                 coords: '0.0000°N, 0.0000°E',
                 notes: 'No horizon visible. Depth unknown. Something moves beneath the surface.',
-                exif: 'Captured: 2009-04-01 | Depth: Unknown | Temperature: 4°C'
+                exif: 'Captured: 2009-04-01 | Depth: Unknown | Temperature: 4°C',
+                image: 'level_7.png'
             },
             {
                 id: 'level-8',
@@ -106,7 +111,8 @@ class LiminalSpace {
                 description: 'Cave systems that seem to breathe. The walls pulse with an unknown rhythm.',
                 coords: '36.1627°N, 86.7816°W',
                 notes: 'Geological surveys impossible. Compass points to magnetic anomaly.',
-                exif: 'Captured: 2011-08-15 | Depth: -200m | Temperature: 12°C'
+                exif: 'Captured: 2011-08-15 | Depth: -200m | Temperature: 12°C',
+                image: 'level_8.png'
             },
             {
                 id: 'level-9',
@@ -114,7 +120,8 @@ class LiminalSpace {
                 description: 'Suburban neighborhood but every house is identical, every lawn perfectly maintained.',
                 coords: '39.7392°N, 104.9903°W',
                 notes: 'No residents ever seen. Newspapers dated tomorrow arrive daily.',
-                exif: 'Captured: 2013-10-31 | Depth: Surface | Temperature: 18°C'
+                exif: 'Captured: 2013-10-31 | Depth: Surface | Temperature: 18°C',
+                image: 'level_9.png'
             },
             {
                 id: 'level-10',
@@ -122,7 +129,8 @@ class LiminalSpace {
                 description: 'Wheat field under an eternal sunset. The grain never grows, never dies.',
                 coords: '44.2619°N, 72.5806°W',
                 notes: 'No wind, but the wheat moves. Footsteps leave no traces.',
-                exif: 'Captured: 2015-07-04 | Depth: Surface | Temperature: 24°C'
+                exif: 'Captured: 2015-07-04 | Depth: Surface | Temperature: 24°C',
+                image: 'level_10.png'
             },
             {
                 id: 'level-11',
@@ -130,7 +138,8 @@ class LiminalSpace {
                 description: 'Shopping mall after closing. All the stores are open but empty.',
                 coords: '33.4484°N, 112.0740°W',
                 notes: 'Muzak plays the same song. Escalators run to nowhere.',
-                exif: 'Captured: 2017-02-14 | Depth: Floor 2 | Temperature: 20°C'
+                exif: 'Captured: 2017-02-14 | Depth: Floor 2 | Temperature: 20°C',
+                image: 'level_11.png'
             },
             {
                 id: 'level-37',
@@ -138,7 +147,8 @@ class LiminalSpace {
                 description: 'Poolrooms. Endless swimming pools under humming fluorescent lights.',
                 coords: '25.7617°N, 80.1918°W',
                 notes: 'Water temperature constant at 26°C. No deep end. No shallow end.',
-                exif: 'Captured: 2019-05-27 | Depth: Pool level | Temperature: 26°C'
+                exif: 'Captured: 2019-05-27 | Depth: Pool level | Temperature: 26°C',
+                image: 'level_37.png'
             },
             {
                 id: 'level-188',
@@ -146,7 +156,8 @@ class LiminalSpace {
                 description: 'School hallways that echo with the ghosts of bells that never ring.',
                 coords: '42.3601°N, 71.0589°W',
                 notes: 'Lockers open to infinite darkness. Classroom clocks stopped at 3:33.',
-                exif: 'Captured: 2020-09-01 | Depth: Floor 1 | Temperature: 22°C'
+                exif: 'Captured: 2020-09-01 | Depth: Floor 1 | Temperature: 22°C',
+                image: 'level_188.png'
             },
             {
                 id: 'level-9223372036854775807',
@@ -154,7 +165,8 @@ class LiminalSpace {
                 description: 'The place between places. Where documentation ends and experience begins.',
                 coords: '∞.∞∞∞∞°∞, ∞.∞∞∞∞°∞',
                 notes: 'Error: Memory overflow. Cannot compute. Do not seek. Do not find.',
-                exif: 'Captured: ERROR | Depth: NULL | Temperature: undefined'
+                exif: 'Captured: ERROR | Depth: NULL | Temperature: undefined',
+                image: 'level_inf.png'
             }
         ];
         
@@ -204,7 +216,7 @@ class LiminalSpace {
             galleryItem.className = 'gallery-item';
             galleryItem.dataset.index = index;
             
-            const bgUrl = (item.image?.webp || item.image?.jpg) || '';
+            const bgUrl = item.image || '';
             galleryItem.innerHTML = `
                 <div class="gallery-item-image" style="${bgUrl ? `background-image: url('${bgUrl}'); background-size: cover; background-position: center;` : ''}">
                     <span>${item.title}</span>
@@ -265,7 +277,7 @@ class LiminalSpace {
         
         // Show placeholder image
         const lightboxImage = document.getElementById('lightboxImage');
-        const imgSrc = item.image?.webp || item.image?.jpg || '';
+        const imgSrc = item.image || '';
         lightboxImage.src = imgSrc;
         lightboxImage.alt = item.title;
         
