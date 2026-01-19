@@ -7,8 +7,6 @@ class LiminalSpace {
         this.audioEnabled = false;
         
         this.galleryData = this.generateGalleryData();
-        this.unlockedSecrets = new Set();
-        this.inputBuffer = '';
         
         this.init();
     }
@@ -21,10 +19,10 @@ class LiminalSpace {
         this.setupCursor();
         this.setupLoreInteractions();
         this.setupKeyboardShortcuts();
-        this.setupTerminal();
+        this.setupSecretInteractions();
+        this.setupTerminalCommands();
         this.applyGlitchEffect();
         this.setupTerminalFeed();
-        this.setupSecretTriggers();
         
         // Dynamic title text for glitch
         document.querySelectorAll('.line').forEach(line => {
@@ -195,6 +193,13 @@ class LiminalSpace {
         enterButton.addEventListener('click', () => {
             this.switchSection('gallery');
         });
+
+        // Secret Nav link toggle
+        const secretLink = document.getElementById('secretLink');
+        secretLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            this.switchSection('terminal');
+        });
     }
 
     switchSection(sectionId) {
@@ -202,13 +207,21 @@ class LiminalSpace {
         document.querySelectorAll('.nav-link').forEach(link => {
             link.classList.remove('active');
         });
-        document.querySelector(`[href="#${sectionId}"]`).classList.add('active');
+        const targetNav = document.querySelector(`[href="#${sectionId}"]`);
+        if (targetNav) targetNav.classList.add('active');
 
         // Update section visibility
         document.querySelectorAll('section').forEach(section => {
             section.classList.remove('active');
         });
-        document.getElementById(sectionId).classList.add('active');
+        
+        const targetSection = document.getElementById(sectionId);
+        if (targetSection) {
+            targetSection.classList.add('active');
+            if (sectionId === 'terminal') {
+                setTimeout(() => document.getElementById('terminalInput').focus(), 100);
+            }
+        }
 
         this.currentSection = sectionId;
     }
@@ -441,164 +454,6 @@ class LiminalSpace {
         });
     }
 
-    setupSecretTriggers() {
-        // Typing "VOID" anywhere triggers a glitch
-        document.addEventListener('keydown', (e) => {
-            this.inputBuffer += e.key.toUpperCase();
-            if (this.inputBuffer.length > 10) this.inputBuffer = this.inputBuffer.substring(1);
-            
-            if (this.inputBuffer.includes('VOID')) {
-                this.inputBuffer = '';
-                this.triggerSecretEffect('void');
-            }
-            if (this.inputBuffer.includes('1991')) {
-                this.revealTerminal();
-            }
-        });
-
-        // Click on the sigil secret
-        const sigil = document.querySelector('.sigil');
-        sigil.addEventListener('click', () => {
-            sigil.style.color = 'var(--danger)';
-            this.terminalLog("SYSTEM_COMPROMISED: UNAUTHORIZED_INPUT_DETECTED");
-        });
-    }
-
-    revealTerminal() {
-        const nav = document.getElementById('navTerminal');
-        if (nav.style.display === 'none') {
-            nav.style.display = 'block';
-            this.terminalLog("PATHWAY_OPENED: TERMINAL_LINK_ESTABLISHED");
-            this.triggerSecretEffect('flash');
-        }
-    }
-
-    triggerSecretEffect(type) {
-        if (type === 'void') {
-            document.body.classList.add('glitch-3');
-            setTimeout(() => this.applyGlitchEffect(), 2000);
-            this.terminalLog("CRITICAL_ERROR: REALITY_FRACTURE_DETECTED");
-        } else if (type === 'flash') {
-            const overlay = document.createElement('div');
-            overlay.className = 'secret-unlock-overlay';
-            overlay.style.display = 'block';
-            document.body.appendChild(overlay);
-            setTimeout(() => {
-                overlay.style.opacity = '0';
-                setTimeout(() => overlay.remove(), 500);
-            }, 50);
-        }
-    }
-
-    setupTerminal() {
-        const input = document.getElementById('terminalInput');
-        const output = document.getElementById('terminalOutput');
-
-        input.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                const cmd = input.value.trim().toLowerCase();
-                input.value = '';
-                this.handleCommand(cmd);
-            }
-        });
-    }
-
-    terminalLog(text, type = 'info') {
-        const output = document.getElementById('terminalOutput');
-        const line = document.createElement('div');
-        line.className = `term-line ${type}`;
-        line.textContent = `> ${text}`;
-        output.appendChild(line);
-        output.scrollTop = output.scrollHeight;
-
-        // Also add to the small HUD feed
-        const feed = document.getElementById('terminalFeed');
-        const feedLine = document.createElement('div');
-        feedLine.className = 'feed-line';
-        feedLine.textContent = `> ${text.substring(0, 25)}`;
-        feed.appendChild(feedLine);
-        if (feed.children.length > 5) feed.removeChild(feed.firstChild);
-    }
-
-    handleCommand(cmd) {
-        this.terminalLog(cmd, 'success');
-        
-        switch(cmd) {
-            case 'help':
-                this.terminalLog("AVAILABLE: HELP, STATUS, SCAN, DECRYPT [KEY], CLEAR");
-                break;
-            case 'status':
-                this.terminalLog("SYSTEM: UNSTABLE | CORE: OVERHEATING | LAYERS: 15 DETECTED");
-                break;
-            case 'scan':
-                this.terminalLog("SCANNING FOR HIDDEN FREQUENCIES...");
-                setTimeout(() => {
-                    this.terminalLog("FREQUENCY_MATCH: 440Hz [FOUND_IN_ARCHIVE_FOOTER]", 'success');
-                }, 1500);
-                break;
-            case 'decrypt':
-                this.terminalLog("ERROR: MISSING_PARAMETER [KEY]");
-                break;
-            case 'decrypt room 237':
-                this.terminalLog("DECRYPTING...", 'info');
-                setTimeout(() => {
-                    this.terminalLog("DECRYPTION_SUCCESS: 'THERE_IS_NO_EXIT'", 'success');
-                }, 2000);
-                break;
-            case 'clear':
-                document.getElementById('terminalOutput').innerHTML = '';
-                break;
-            case '1991':
-                this.terminalLog("YEAR_VALIDATED. ACCESS_GRANTED_TO_SECTOR_00.", 'success');
-                this.unlockedSecrets.add('sector_00');
-                this.addSecretLevel();
-                break;
-            default:
-                this.terminalLog(`UNKNOWN_COMMAND: ${cmd}`, 'error');
-        }
-    }
-
-    addSecretLevel() {
-        if (this.galleryData.find(l => l.id === 'level-secret')) return;
-
-        const secretLevel = {
-            id: 'level-secret',
-            title: 'SECTOR 00',
-            description: 'The root of the architecture. A fracture where code becomes physical.',
-            coords: '00.0000°N, 00.0000°E',
-            notes: 'Do not stay here long. The refresh rate is failing.',
-            exif: 'Captured: NULL | Depth: ROOT | Temperature: 0°K',
-            image: 'level_secret.png'
-        };
-
-        this.galleryData.push(secretLevel);
-        const galleryGrid = document.getElementById('galleryGrid');
-        galleryGrid.innerHTML = '';
-        this.setupGallery(); // Re-render gallery
-        
-        // Play sound
-        this.playSecretSound();
-    }
-
-    async playSecretSound() {
-        if (!this.audioContext) {
-            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (this.audioContext.state === 'suspended') this.audioContext.resume();
-
-        try {
-            const response = await fetch('static_noise.mp3');
-            const arrayBuffer = await response.arrayBuffer();
-            const buffer = await this.audioContext.decodeAudioData(arrayBuffer);
-            const source = this.audioContext.createBufferSource();
-            source.buffer = buffer;
-            source.connect(this.audioContext.destination);
-            source.start();
-        } catch (e) {
-            console.error("Audio failed", e);
-        }
-    }
-
     setupTerminalFeed() {
         const feed = document.getElementById('terminalFeed');
         const logs = [
@@ -632,10 +487,21 @@ class LiminalSpace {
             // Survey mode (Shift + B)
             if (e.key.toLowerCase() === 'b' && e.shiftKey) {
                 e.preventDefault();
-                // Intensified blueprint mode
                 this.blueprintActive = true;
                 document.getElementById('blueprintOverlay').style.opacity = '1';
                 document.getElementById('blueprintOverlay').style.filter = 'brightness(1.5)';
+            }
+
+            // Noclip (V key)
+            if (e.key.toLowerCase() === 'v') {
+                e.preventDefault();
+                this.triggerNoclip();
+            }
+
+            // Quick Terminal (T key)
+            if (e.key.toLowerCase() === 't') {
+                e.preventDefault();
+                this.switchSection('terminal');
             }
             
             // Gallery navigation
@@ -651,11 +517,131 @@ class LiminalSpace {
         });
 
         document.addEventListener('keyup', (e) => {
-            // Reset survey mode
             if (e.key.toLowerCase() === 'b' && e.shiftKey) {
                 document.getElementById('blueprintOverlay').style.filter = 'none';
             }
         });
+    }
+
+    triggerNoclip() {
+        document.body.style.transition = 'filter 0.1s';
+        document.body.style.filter = 'invert(1) contrast(2)';
+        
+        const noclipSound = this.audioEnabled && this.audioContext;
+        if (noclipSound) {
+            const osc = this.audioContext.createOscillator();
+            const gain = this.audioContext.createGain();
+            osc.frequency.setValueAtTime(50, this.audioContext.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(10, this.audioContext.currentTime + 0.5);
+            gain.gain.setValueAtTime(0.2, this.audioContext.currentTime);
+            gain.gain.linearRampToValueAtTime(0, this.audioContext.currentTime + 0.5);
+            osc.connect(gain);
+            gain.connect(this.audioContext.destination);
+            osc.start();
+            osc.stop(this.audioContext.currentTime + 0.5);
+        }
+
+        setTimeout(() => {
+            document.body.style.filter = '';
+            this.switchSection('void');
+        }, 500);
+    }
+
+    setupSecretInteractions() {
+        // Logo sigil clicks
+        let sigilClicks = 0;
+        document.querySelector('.sigil').addEventListener('click', () => {
+            sigilClicks++;
+            if (sigilClicks >= 7) {
+                this.glitchLevel = 3;
+                this.applyGlitchEffect();
+                document.getElementById('secretLink').classList.add('visible');
+                this.terminalPrint("UNLOCKED: CORE_DIRECTORIES_ACCESSIBLE");
+            }
+        });
+
+        // Hidden trigger in Archive
+        document.querySelector('.hidden-trigger').addEventListener('mouseover', () => {
+            document.getElementById('secretLink').classList.add('visible');
+        });
+
+        // Riddle Input
+        const riddleInput = document.getElementById('riddleInput');
+        riddleInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                if (riddleInput.value.toLowerCase() === 'system failure') {
+                    this.terminalPrint("CREDENTIALS_ACCEPTED: WELCOME_TO_THE_VOID");
+                    this.switchSection('terminal');
+                } else {
+                    riddleInput.value = "";
+                    riddleInput.placeholder = "INCORRECT_ECHO";
+                }
+            }
+        });
+    }
+
+    setupTerminalCommands() {
+        const input = document.getElementById('terminalInput');
+        const output = document.getElementById('terminalOutput');
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const cmd = input.value.toLowerCase().trim();
+                input.value = '';
+                this.processCommand(cmd);
+            }
+        });
+    }
+
+    processCommand(cmd) {
+        const output = document.getElementById('terminalOutput');
+        const line = document.createElement('div');
+        line.textContent = `> ${cmd}`;
+        output.appendChild(line);
+
+        const response = document.createElement('div');
+        response.style.color = 'var(--soft-aqua)';
+
+        switch(cmd) {
+            case 'help':
+                response.innerHTML = 'AVAILABLE_COMMANDS: [SCAN] [UNLOCK] [NOCLIP] [WHOAMI] [CLEAR]';
+                break;
+            case 'scan':
+                response.textContent = 'SCANNING... DETECTING 15 KNOWN LEVELS. 1 ANOMALY DETECTED AT LEVEL_4.';
+                break;
+            case 'unlock':
+                response.textContent = 'ENTER ACCESS CODE: (HINT: LOOK AT THE OFFICE MONITORS)';
+                break;
+            case 'noclip':
+                response.textContent = 'INITIALIZING NOCLIP_PROTOCOL...';
+                this.triggerNoclip();
+                break;
+            case 'whoami':
+                response.textContent = 'USER: VISITOR_#7721 | STATUS: UNSTABLE';
+                break;
+            case 'clear':
+                output.innerHTML = '';
+                return;
+            case 'system failure':
+                response.textContent = 'ADMIN_PRIVILEGES_GRANTED. ACCESSING_RECURSIVE_DATA...';
+                this.glitchLevel = 3;
+                this.applyGlitchEffect();
+                break;
+            default:
+                response.textContent = `UNKNOWN_COMMAND: ${cmd}`;
+        }
+        
+        output.appendChild(response);
+        document.getElementById('terminalBody').scrollTop = output.scrollHeight;
+    }
+
+    terminalPrint(msg) {
+        const feed = document.getElementById('terminalFeed');
+        const line = document.createElement('div');
+        line.className = 'feed-line';
+        line.textContent = `> ${msg}`;
+        feed.appendChild(line);
+        if (feed.children.length > 5) feed.removeChild(feed.firstChild);
     }
 
     checkTimeEvents() {

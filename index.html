@@ -37,7 +37,7 @@
                 <a href="#gallery" class="nav-link">GALLERY</a>
                 <a href="#lore" class="nav-link">LORE</a>
                 <a href="#about" class="nav-link">ARCHIVE</a>
-                <a href="#terminal" class="nav-link secret-link" id="navTerminal" style="display: none;">TERMINAL</a>
+                <a href="#terminal" class="nav-link hidden-nav" id="secretLink">_</a>
             </div>
         </div>
     </nav>
@@ -91,24 +91,6 @@
             </div>
         </section>
 
-        <section id="terminal" class="terminal-section">
-            <div class="section-header">
-                <h2 class="section-title">COMMAND_VOICE</h2>
-                <p class="section-subtitle">DIRECT INTERFACE | [ROOT_ACCESS_REQUIRED]</p>
-            </div>
-            <div class="terminal-container">
-                <div class="terminal-output" id="terminalOutput">
-                    <div class="term-line">LIMINAL OS v2.4.0 - KERNEL_STABLE</div>
-                    <div class="term-line">TYPE 'HELP' FOR AVAILABLE COMMANDS.</div>
-                </div>
-                <div class="terminal-input-wrapper">
-                    <span class="prompt">></span>
-                    <input type="text" id="terminalInput" spellcheck="false" autocomplete="off">
-                </div>
-            </div>
-            <div class="riddle-hint" id="riddleHint">"The first door opened in which year?"</div>
-        </section>
-
         <section id="about" class="about-section">
             <div class="section-header">
                 <h2 class="section-title">ARCHIVE</h2>
@@ -116,7 +98,7 @@
             </div>
             <div class="about-content">
                 <div class="about-text">
-                    <p>LIMINALSPACE.CLICK exists as documentation and initiation. A corridor between the documented and the experienced. Between memory and forgetting.</p>
+                    <p>LIMINALSPACE.CLICK exists as documentation and initiation. A corridor between the documented and the experienced. Between memory and forgetting. <span class="hidden-trigger" title="THE KEY IS IN THE LOGS">...</span></p>
                     <p>Version 2.0 — Rebuilt for clarity and precision. Every pixel intentional. Every sound measured.</p>
                 </div>
                 <div class="controls-panel">
@@ -133,6 +115,39 @@
                         <label>Ambient Audio</label>
                         <button id="audioToggle" class="control-button">OFF</button>
                     </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="terminal" class="terminal-section">
+            <div class="terminal-window">
+                <div class="terminal-header">
+                    <span class="terminal-title">ASYNC_OS v1.0.4</span>
+                    <div class="terminal-dots"><span></span><span></span><span></span></div>
+                </div>
+                <div class="terminal-body" id="terminalBody">
+                    <div class="terminal-output" id="terminalOutput">
+                        <div>LOGIN_REQUIRED: INPUT ACCESS_CODE</div>
+                    </div>
+                    <div class="terminal-input-line">
+                        <span class="prompt">></span>
+                        <input type="text" id="terminalInput" autofocus spellcheck="false">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="void" class="void-section">
+            <div class="void-bg"></div>
+            <div class="void-content">
+                <h2 class="void-title">THE_LEVEL_THAT_WAS_NOT</h2>
+                <div class="glitch-image-container">
+                    <img src="level_inf.png" class="void-img" alt="Digital Void">
+                    <div class="void-overlay"></div>
+                </div>
+                <p class="void-riddle">"The desks face the wall, the monitors glow green. Count the lights that flicker, find the one unseen."</p>
+                <div class="riddle-input-container">
+                    <input type="password" id="riddleInput" placeholder="WHAT IS SEEN?">
                 </div>
             </div>
         </section>
