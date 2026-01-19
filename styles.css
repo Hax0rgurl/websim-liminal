@@ -541,6 +541,25 @@ section.active {
     border-radius: 4px;
     padding: 2rem;
     transition: all var(--transition-speed) ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.lore-entry::before {
+    content: 'READ_ACCESS';
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-family: 'Orbitron', monospace;
+    font-size: 8px;
+    color: var(--neon-aqua);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.lore-entry:hover::before {
+    opacity: 0.6;
 }
 
 .lore-entry:hover {
